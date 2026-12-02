@@ -23,19 +23,11 @@ import { u } from "../data/odkazy";
 
 			<div class="obraz">
 				<Picture src={portret} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 92vw, 40vw" alt="Usměvavá žena v bílém tričku" class="foto-osoby" loading="eager" fetchpriority="high" />
-				<div class="sklo merak" data-merak>
+				<div class="sklo merak">
 					<p class="merak-nazev">Váš metabolický věk</p>
-					<p class="merak-hodnota"><b data-losuj>??</b> let</p>
-					<p class="merak-popis" data-popis aria-live="polite">Kolik je doopravdy vašemu tělu? Změříme to při první návštěvě.</p>
-					<div class="merak-ovladani" data-ovladani hidden>
-						<div class="krokovac" role="group" aria-label="Kolik je vám let">
-							<span>Je mi</span>
-							<button type="button" data-krok="-1" aria-label="O rok méně">−</button>
-							<output data-vek>35</output>
-							<button type="button" data-krok="1" aria-label="O rok více">+</button>
-						</div>
-						<button type="button" class="zmerit" data-zmerit>Změřit</button>
-					</div>
+					<p class="merak-hodnota" aria-hidden="true"><b>??</b> let</p>
+					<p class="merak-popis">Kolik je doopravdy vašemu tělu? Změříme to při první konzultaci.</p>
+					<a class="merak-odkaz" href={u("/#kontakt")}>Chci to vědět <Sipka /></a>
 				</div>
 				<div class="sklo slozeni">
 					<p class="merak-nazev">Složení těla</p>
@@ -57,47 +49,6 @@ import { u } from "../data/odkazy";
 	</div>
 </section>
 
-<script>
-	// Hříčka, ne výsledek: číslo se točí, zpomalí a zůstane otazník. Skutečné číslo dá až měření.
-	const karta = document.querySelector<HTMLElement>("[data-merak]");
-	if (karta) {
-		const cislo = karta.querySelector<HTMLElement>("[data-losuj]")!;
-		const popis = karta.querySelector<HTMLElement>("[data-popis]")!;
-		const vekEl = karta.querySelector<HTMLOutputElement>("[data-vek]")!;
-		const zmerit = karta.querySelector<HTMLButtonElement>("[data-zmerit]")!;
-		const kontakt = (document.querySelector<HTMLAnchorElement>(".tlacitka .tlacitko")?.getAttribute("href")) ?? "#kontakt";
-		const klid = matchMedia("(prefers-reduced-motion: reduce)").matches;
-		let vek = 35;
-		karta.querySelector<HTMLElement>("[data-ovladani]")!.hidden = false;
-		popis.textContent = "Kolik vám je? Zkuste, jestli tělo stačí odhadnout.";
-		karta.querySelectorAll<HTMLButtonElement>("[data-krok]").forEach((b) => b.addEventListener("click", () => {
-			vek = Math.min(90, Math.max(15, vek + Number(b.dataset.krok)));
-			vekEl.value = String(vek);
-		}));
-		zmerit.addEventListener("click", () => {
-			zmerit.disabled = true;
-			karta.dataset.stav = "meri";
-			popis.textContent = "Měřím…";
-			const konec = () => {
-				cislo.textContent = "??";
-				karta.dataset.stav = "hotovo";
-				popis.innerHTML = `Vám je ${vek}. Vašemu tělu může být víc i míň, odhadem to nepoznáme. <a href="${kontakt}">Změříme vám ho na konzultaci</a>.`;
-				zmerit.disabled = false;
-				zmerit.textContent = "Znovu";
-			};
-			if (klid) return konec();
-			// Kroky se prodlužují, takže točení plynule dobíhá jako ručička.
-			let krok = 0;
-			const toc = () => {
-				cislo.textContent = String(vek - 9 + Math.floor(Math.random() * 19));
-				krok++;
-				if (krok < 18) setTimeout(toc, 35 + krok * krok * .7);
-				else setTimeout(konec, 380);
-			};
-			toc();
-		});
-	}
-</script>
 
 <style>
 @layer dily {
@@ -127,26 +78,15 @@ import { u } from "../data/odkazy";
 	.obraz :global(picture) { height: 100%; }
 	.obraz :global(.foto-osoby) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; mix-blend-mode: multiply; filter: brightness(1.12) contrast(1.04); -webkit-mask-image: linear-gradient(to right, transparent, var(--maska) 18%); mask-image: linear-gradient(to right, transparent, var(--maska) 18%); }
 	.merak, .slozeni { position: relative; z-index: 1; margin: var(--m-5); padding: var(--m-4) var(--m-5); }
-	.merak { grid-row: 2; justify-self: start; max-width: 18rem; animation: vyjed .9s .3s var(--krivka) both; }
+	.merak { grid-row: 2; justify-self: start; max-width: 17rem; animation: vyjed .9s .3s var(--krivka) both; }
 	.slozeni { grid-row: 1; align-self: start; justify-self: end; width: min(15rem, 100% - 2 * var(--m-5)); animation: vyjed .9s .5s var(--krivka) both; }
 	.merak-nazev { font-size: var(--t-stitek); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--zelena-700); }
 	.merak-hodnota { font-family: var(--pismo-nadpis); font-size: 1.25rem; font-weight: 600; color: var(--zelena-950); }
 	.merak-hodnota b { font-size: var(--t-cislo); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; }
 	.merak-popis { font-size: var(--t-maly); color: var(--tx-2); line-height: 1.45; }
-	.merak-hodnota b { transition: color .3s; }
-	.merak[data-stav="meri"] .merak-hodnota b { color: var(--zelena-700); }
-	.merak-popis :global(a) { font-weight: 650; color: var(--zelena-900); }
-	.merak-ovladani { display: grid; gap: var(--m-3); margin-block-start: var(--m-4); padding-block-start: var(--m-4); border-top: 1px solid var(--cara); }
-	.krokovac { display: flex; align-items: center; gap: var(--m-2); font-size: var(--t-maly); font-weight: 600; color: var(--tx-2); }
-	.krokovac span { margin-inline-end: auto; }
-	.krokovac button, .zmerit { min-height: 2.75rem; border-radius: var(--r-pilulka); font: inherit; font-weight: 650; cursor: pointer; transition: background-color .25s, transform .2s var(--krivka); }
-	.krokovac button { width: 2.75rem; border: 1px solid var(--cara); background: var(--bila); color: var(--zelena-950); font-size: 1.15rem; line-height: 1; }
-	.krokovac button:hover { background: var(--salvej-svetla); }
-	.krokovac button:active, .zmerit:active { transform: scale(.94); }
-	.krokovac output { min-width: 2.5ch; text-align: center; font-family: var(--pismo-nadpis); font-size: 1.35rem; font-weight: 650; color: var(--zelena-950); font-variant-numeric: tabular-nums; }
-	.zmerit { border: 0; background: var(--zelena-900); color: var(--tx-svetly); font-size: var(--t-maly); }
-	.zmerit:hover { background: var(--zelena-700); }
-	.zmerit:disabled { opacity: .6; cursor: progress; }
+	.merak-odkaz { display: inline-flex; align-items: center; gap: var(--m-2); min-height: 2.75rem; margin-block-start: var(--m-2); font-weight: 650; font-size: var(--t-maly); color: var(--zelena-900); text-decoration: none; }
+	.merak-odkaz :global(.sipka) { width: 1em; height: 1em; transition: transform .3s var(--krivka); }
+	.merak-odkaz:hover :global(.sipka) { transform: translateX(3px); }
 	.slozeni ul { display: grid; gap: var(--m-2); margin-block-start: var(--m-3); }
 	.slozeni li { display: grid; gap: var(--m-1); font-size: var(--t-stitek); font-weight: 600; color: var(--tx-2); }
 	.slozeni i { display: block; height: .4rem; border-radius: var(--r-pilulka); background: var(--salvej); overflow: clip; }

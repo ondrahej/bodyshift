@@ -1,0 +1,40 @@
+---
+// Proměny: v podkladech jsou jen zástupné karty, proto zatím otazníky jako v měření v úvodu. Patří sem jen skutečné recenze se souhlasem.
+interface Props { nadpis?: string }
+const { nadpis = "Každá proměna začala jednou konzultací." } = Astro.props;
+const karty = [
+	{ udaj: "−?? kg", za: "za ?? měsíců", ton: "hubnuti" },
+	{ udaj: "−?? kg", za: "za ?? měsíců", ton: "hubnuti" },
+	{ udaj: "?? ošetření", za: "omlazení pleti", ton: "plet" },
+];
+---
+<section class="sekce" data-pozadi="salvej" aria-labelledby="promeny-nadpis">
+	<div class="k-obal k-sloupec obsah">
+		<div class="hlava k-sloupec">
+			<h2 id="promeny-nadpis">{nadpis}</h2>
+		</div>
+		<ul role="list" class="karty">
+			{karty.map((k) => (
+				<li class="karta oblak" data-ton={k.ton}>
+					<p class="udaj"><b>{k.udaj}</b><span>{k.za}</span></p>
+					<blockquote>„Sem přijde skutečná věta klienta, jeho vlastními slovy.“</blockquote>
+					<p class="kdo">Jméno se souhlasem klienta</p>
+				</li>
+			))}
+		</ul>
+		<p class="poznamka">Náhled: proměny doplníme jen skutečné, s fotkami a souhlasem klientů.</p>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.obsah { --mezera: var(--m-7); }
+	.karty { display: grid; gap: var(--m-4); grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+	.karta { display: grid; grid-template-rows: auto 1fr auto; gap: var(--m-5); padding: var(--m-6); background: var(--bila); }
+	.karta[data-ton="plet"] { background: var(--merunka-svetla); }
+	.udaj b { white-space: nowrap; }
+	blockquote { margin: 0; font-size: var(--t-velky); line-height: 1.45; color: var(--tx); }
+	.kdo { font-size: var(--t-maly); font-weight: 600; color: var(--tx-2); border-top: 1px solid var(--cara); padding-block-start: var(--m-3); }
+	.poznamka { font-size: var(--t-maly); color: var(--tx-2); }
+}
+</style>

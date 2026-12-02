@@ -1,0 +1,75 @@
+---
+import Zaklad from "../../layouts/Zaklad.astro";
+import PodUvod from "../../components/PodUvod.astro";
+import Kroky from "../../components/Kroky.astro";
+import Body from "../../components/Body.astro";
+import Promeny from "../../components/Promeny.astro";
+import Rezervace from "../../components/Rezervace.astro";
+import Sipka from "../../components/Sipka.astro";
+import foto from "../../assets/fotky/talir.jpg";
+import { sluzba } from "../../data/sluzby";
+import { firma } from "../../data/firma";
+const k = sluzba("konzultace");
+const kroky = [
+	{ nazev: "Najdeme příčinu", text: "Diagnostika metabolismu a rozbor krve z více než 15 balíčků vyšetření. Výsledky posoudí lékař a specialista s vámi vybere správný přístup." },
+	{ nazev: "Plán na míru", text: "Osobní výživový plán podle vašich výsledků, chutí a denního režimu. Dlouhodobý program, žádná nárazová dieta." },
+	{ nazev: "Průběžná podpora", text: "Pravidelně sledujeme klíčové hodnoty, pomáhá vám mobilní aplikace a podle potřeby i kontrola u lékaře." },
+	{ nazev: "Pohyb podle vás", text: "Cvičení doma nebo v posilovně podle vaší kondice. Zhubnout jde i bez něj, s pohybem ale bude tělo pevnější." },
+];
+const zmeny = [
+	{ nazev: "Běžné potraviny", text: "Nakupujete tam, kde dosud." },
+	{ nazev: "Bez hladovění", text: "Jíte pravidelně a dosyta." },
+	{ nazev: "Pro celou rodinu", text: "Pro děti, dospělé i seniory." },
+	{ nazev: "Výsledek, který drží", text: "Na konci umíte jíst sami." },
+];
+---
+<Zaklad titulek="Hubnutí na míru | BodyShift Benešov" popis="Hubnutí podle vašeho metabolismu: rozbor krve, plán z běžných potravin a pravidelná podpora. Pobočka Benešov.">
+	<PodUvod stitek="Hubnutí" nadpis="Hubnutí na míru vašemu metabolismu." text="Nadváha nemá jedno řešení pro všechny. Najdeme příčinu, sestavíme plán podle vašeho těla a provedeme vás celou cestou. Malými změnami, které vydrží." foto={foto} alt="Talíř se zeleninou, cizrnou a avokádem">
+		<div class="k-rada">
+			<a class="tlacitko" href="#kontakt">Rezervovat konzultaci <Sipka /></a>
+			<a class="tlacitko" data-styl="svetle" href="#metoda">Jak to funguje</a>
+		</div>
+		<div slot="karta" class="sklo zacnete">
+			<p class="stitek">Začněte tady</p>
+			<h2>{k.nazev}</h2>
+			<ul role="list">
+				<li>{k.delka} s nutričním specialistou</li>
+				<li>Analýza složení těla</li>
+				<li>Doporučení přímo pro vás</li>
+				<li>Nezávazně</li>
+			</ul>
+			<p class="udaj"><b>{k.cena}</b><span>{k.poznamka}</span></p>
+		</div>
+	</PodUvod>
+
+	<section class="sekce" id="metoda" aria-labelledby="metoda-nadpis">
+		<div class="k-obal k-sloupec" style="--mezera: var(--m-7)">
+			<div class="hlava k-sloupec">
+				<h2 id="metoda-nadpis">Čtyři kroky k trvalé změně</h2>
+			</div>
+			<Kroky polozky={kroky} rozvrzeni="radky" />
+		</div>
+	</section>
+
+	<section class="sekce" data-pozadi="bila" aria-labelledby="zmeny-nadpis">
+		<div class="k-obal k-sloupec" style="--mezera: var(--m-7)">
+			<div class="hlava k-sloupec">
+				<h2 id="zmeny-nadpis">Malé změny. Velký rozdíl.</h2>
+				<p class="uvodni-text">Nebudeme vám brát všechno, co máte rádi. Místo drastických omezení upravíme pár věcí, které mají na vaše tělo největší vliv.</p>
+			</div>
+			<Body polozky={zmeny} />
+		</div>
+	</section>
+
+	<Promeny nadpis="Proměny našich klientů" />
+	<Rezervace nadpis="Udělejte první krok ještě dnes." text={`Vyplňte formulář a ozveme se ${firma.ozvemeSe} s termínem konzultace. Nebo nám rovnou zavolejte.`} tlacitko="Chci konzultaci" zajem="hubnuti" />
+</Zaklad>
+
+<style>
+	.zacnete { display: grid; gap: var(--m-3); padding: var(--m-5); max-width: 20rem; }
+	.zacnete h2 { font-size: var(--t-h3); line-height: 1.2; }
+	.zacnete ul { display: grid; gap: var(--m-1); font-size: var(--t-maly); color: var(--tx-2); }
+	.zacnete li { display: flex; gap: var(--m-2); }
+	.zacnete li::before { content: ""; flex: none; width: .4rem; height: .4rem; margin-top: calc((1lh - .4rem) / 2); border-radius: 50%; background: var(--zelena-500); }
+	.zacnete .udaj { border-top: 1px solid var(--cara); padding-block-start: var(--m-3); }
+</style>

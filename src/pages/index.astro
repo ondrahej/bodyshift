@@ -1,0 +1,47 @@
+---
+import Zaklad from "../layouts/Zaklad.astro";
+import Uvod from "../components/Uvod.astro";
+import Poznavate from "../components/Poznavate.astro";
+import JakPomuzeme from "../components/JakPomuzeme.astro";
+import HubnutiSekce from "../components/HubnutiSekce.astro";
+import PletSekce from "../components/PletSekce.astro";
+import Proc from "../components/Proc.astro";
+import Promeny from "../components/Promeny.astro";
+import Tym from "../components/Tym.astro";
+import Faq from "../components/Faq.astro";
+import Rezervace from "../components/Rezervace.astro";
+import { firma } from "../data/firma";
+import { u } from "../data/odkazy";
+const otazky = [
+	{ otazka: "Budu mít hlad?", odpoved: "Ne. Jíte pravidelně a dost, jen v jiném složení." },
+	{ otazka: "Musím kupovat doplňky?", odpoved: "Ne, plán je postavený na běžných potravinách." },
+	{ otazka: "Jak rychle budu hubnout?", odpoved: "Záleží na vás. Zdravé tempo je zhruba 0,5–1 kg týdně." },
+	{ otazka: "Jak dlouho program trvá?", odpoved: "Obvykle několik měsíců včetně stabilizace. Přesně to řekneme na konzultaci." },
+	{ otazka: "Kolik to stojí?", odpoved: "Úvodní konzultace je zdarma.", odkaz: { text: "Ceník najdete tady", href: u("/cenik/") } },
+	{ otazka: "Kdy uvidím výsledek ošetření pleti?", odpoved: "První změnu často hned, plný efekt po sérii ošetření." },
+];
+---
+<Zaklad titulek="BodyShift Benešov | Hubnutí na míru a omlazení pleti" popis="Individuální hubnutí podle vašeho metabolismu a omlazující péče o pleť v Benešově. Úvodní konzultace zdarma.">
+	<Uvod />
+	<Poznavate />
+	<JakPomuzeme />
+	<HubnutiSekce />
+	<PletSekce />
+	<Proc />
+	<Promeny />
+	<Tym />
+	<section class="sekce" data-pozadi="bila" aria-labelledby="faq-nadpis">
+		<div class="k-obal faq-mrizka">
+			<div class="hlava k-sloupec">
+				<h2 id="faq-nadpis">Časté otázky</h2>
+			</div>
+			<Faq polozky={otazky} />
+		</div>
+	</section>
+	<Rezervace nadpis="První krok je nejdůležitější." text={`Objednejte se na nezávaznou konzultaci. Zavolejte, napište nebo vyplňte formulář, ozveme se ${firma.ozvemeSe}.`} tlacitko="Odeslat rezervaci" plny />
+</Zaklad>
+
+<style>
+	.faq-mrizka { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: var(--m-7); align-items: start; }
+	@media (width < 56rem) { .faq-mrizka { grid-template-columns: minmax(0, 1fr); gap: var(--m-5); } }
+</style>

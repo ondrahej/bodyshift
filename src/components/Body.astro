@@ -1,0 +1,16 @@
+---
+// Krátké body s nadpisem a čarou nad sebou (používá Hubnutí i Pleť).
+interface Props { polozky: { nazev: string; text?: string }[]; ton?: "hubnuti" | "plet"; sloupec?: string }
+const { polozky, ton = "hubnuti", sloupec = "14rem" } = Astro.props;
+---
+<ul role="list" class="body" data-ton={ton} style={`--sloupec:${sloupec}`}>
+	{polozky.map((b) => (<li><h3>{b.nazev}</h3>{b.text && <p>{b.text}</p>}</li>))}
+</ul>
+<style>
+@layer dily {
+	.body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--sloupec), 100%), 1fr)); gap: var(--m-5); }
+	.body li { display: grid; gap: var(--m-2); align-content: start; border-top: 2px solid var(--zelena-900); padding-block-start: var(--m-4); }
+	.body[data-ton="plet"] li { border-color: var(--merunka-tmava); }
+	.body p { color: var(--tx-2); }
+}
+</style>

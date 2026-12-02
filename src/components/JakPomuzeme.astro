@@ -1,0 +1,44 @@
+---
+import Kroky from "./Kroky.astro";
+import Sipka from "./Sipka.astro";
+import { u } from "../data/odkazy";
+const kroky = [
+	{ nazev: "Úvodní konzultace zdarma", text: "Povídáme si o vašem cíli, zdraví, jídelníčku a životním stylu. Bez závazku." },
+	{ nazev: "Měření složení těla", text: "Podíl tuku, svalů a vody, viscerální tuk a metabolický věk." },
+	{ nazev: "Rozbor krve", text: "Biochemie ukáže, jak funguje váš metabolismus a co tělu chybí." },
+	{ nazev: "Plán na míru", text: "Jídelníček z běžných potravin podle výsledků, chutí a vašeho dne." },
+	{ nazev: "Pravidelné kontroly", text: "Každý týden nebo dva změříme pokrok a plán upravíme." },
+	{ nazev: "Podpora mezi schůzkami", text: "Když si nevíte rady, napište nám. Nejste na to sami." },
+	{ nazev: "Stabilizace váhy", text: "Naučíme vás jíst tak, aby se kila nevrátila." },
+];
+---
+<section class="sekce" data-pozadi="tma" aria-labelledby="jak-nadpis">
+	<div class="k-obal mrizka">
+		<div class="hlava k-sloupec">
+			<h2 id="jak-nadpis">Od první konzultace k váze, kterou si udržíte.</h2>
+		</div>
+		<div class="kroky-obal">
+			<Kroky polozky={kroky} rozvrzeni="radky" />
+		</div>
+		<div class="zaver">
+			<p class="veta">Nehubnete na léto. <span>Hubnete na zbytek života.</span></p>
+			<a class="tlacitko" data-styl="plet" href={u("/#kontakt")}>Domluvit konzultaci <Sipka /></a>
+		</div>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.mrizka { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--m-7) var(--m-8); }
+	/* Nadpis jede s kroky, dokud je vedle nich místo */
+	.hlava { position: sticky; top: calc(var(--header-h) + var(--m-6)); align-self: start; }
+	.kroky-obal { --kroky-cara: var(--cara-tma); --kroky-cislo: var(--merunka); --kroky-text: var(--tx-svetly-2); }
+	.zaver { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-5); border-top: 1px solid var(--cara-tma); padding-block-start: var(--m-7); }
+	.veta { font-family: var(--pismo-nadpis); font-weight: 700; font-size: var(--t-h2); line-height: 1.05; letter-spacing: -.035em; color: var(--tx-svetly); max-width: 20ch; }
+	.veta span { color: var(--merunka); }
+	@media (width < 56rem) {
+		.mrizka { grid-template-columns: minmax(0, 1fr); }
+		.hlava { position: static; }
+	}
+}
+</style>

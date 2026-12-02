@@ -1,0 +1,33 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/figtree";
+import "../styles/global.css";
+import Hlavicka from "../components/Hlavicka.astro";
+import Paticka from "../components/Paticka.astro";
+interface Props { titulek: string; popis: string }
+const { titulek, popis } = Astro.props;
+---
+<!doctype html>
+<html lang="cs">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="robots" content="noindex, nofollow" />
+	<title>{titulek}</title>
+	<meta name="description" content={popis} />
+	<meta name="theme-color" content="#f7f4ee" />
+	<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+</head>
+<body>
+	<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+	<Hlavicka />
+	<main id="obsah"><slot /></main>
+	<Paticka />
+	<style>
+	@layer dily {
+		.preskocit { position: absolute; left: var(--m-4); top: -10rem; z-index: var(--z-menu); background: var(--zelena-900); color: var(--tx-svetly); padding: var(--m-3) var(--m-4); border-radius: var(--r-maly); }
+		.preskocit:focus { top: var(--m-4); }
+	}
+	</style>
+</body>
+</html>

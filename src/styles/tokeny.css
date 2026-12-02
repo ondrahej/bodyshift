@@ -1,0 +1,60 @@
+/* Hodnoty webu BodyShift. Barvy, písma, mezery jen odsud (stylelint hlídá zbytek). */
+:root {
+	/* Zelená nese tělo a značku (zelená srdíčka z content plánu), meruňková pleť. */
+	--zelena-950: #13261d;
+	--zelena-900: #1d3a2c;
+	--zelena-700: #2e5a43;
+	--zelena-500: #5f8a6e;
+	--salvej: #dde7d6;
+	--salvej-svetla: #eef3ea;
+	--merunka: #f1c4a1;
+	--merunka-svetla: #fbe8da;
+	--merunka-tmava: #9c4520;
+	--krem: #f7f4ee;
+	--bila: #ffffff;
+	--tx: #18221d;
+	--tx-2: #4a5850;
+	--tx-svetly: #f4f1ea;
+	--tx-svetly-2: #c3d2c6;
+	--cara: #d9dfd6;
+	--cara-tma: #36584a;
+	--sklo: #ffffffa6;
+	--sklo-tma: #13261d99;
+	--maska: #000; /* jen pro masky (průhlednost), ne barva na obrazovce */
+	--stin: 0 1.25rem 2.5rem -1.25rem #13261d40;
+
+	--pismo-nadpis: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+	--pismo: "Figtree Variable", "Figtree", system-ui, sans-serif;
+
+	--t-mega: clamp(2.9rem, 1.6rem + 5.6vw, 6.6rem);
+	--t-h1: clamp(2.4rem, 1.5rem + 3.6vw, 4.6rem);
+	--t-h2: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
+	--t-h3: clamp(1.2rem, 1.1rem + .4vw, 1.45rem);
+	--t-velky: clamp(1.1rem, 1rem + .35vw, 1.3rem);
+	--t-zaklad: 1.0625rem;
+	--t-maly: .9375rem;
+	--t-stitek: .8125rem;
+	--t-cislo: clamp(2.6rem, 1.8rem + 3vw, 4.4rem);
+
+	--m-1: .25rem;
+	--m-2: .5rem;
+	--m-3: .75rem;
+	--m-4: 1rem;
+	--m-5: 1.5rem;
+	--m-6: 2rem;
+	--m-7: 3rem;
+	--m-8: 4.5rem;
+	--m-sekce: clamp(4rem, 2.5rem + 6vw, 8rem);
+
+	--r-maly: .75rem;
+	--r: 1.25rem;
+	--r-velky: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+	--r-pilulka: 999px;
+
+	--max: 80rem;
+	--okraj: clamp(1rem, .5rem + 2.5vw, 2.5rem);
+	--header-h: 4.5rem;
+	--z-hlavicka: 50;
+	--z-menu: 60;
+	--krivka: cubic-bezier(.2, .7, .2, 1);
+}

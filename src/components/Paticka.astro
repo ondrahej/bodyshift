@@ -1,0 +1,54 @@
+---
+import Logo from "./Logo.astro";
+import { firma, oteviraciDoba } from "../data/firma";
+import { menu, u } from "../data/odkazy";
+const rok = new Date().getFullYear();
+---
+<footer class="paticka" data-pozadi="tma">
+	<div class="k-obal mrizka">
+		<div class="k-sloupec znacka">
+			<Logo svetle />
+			<p>Hubnutí podle vašeho metabolismu a omlazení pleti bez skalpelu. V Benešově, s člověkem, který vás zná jménem.</p>
+			<p class="sit">{firma.pobocka} je součástí sítě {firma.sit}.</p>
+		</div>
+		<div class="k-sloupec">
+			<h2 class="nadpis">Kontakt</h2>
+			<p>{firma.ulice}<br />{firma.mesto}</p>
+			<p><a href={firma.telefonOdkaz}>{firma.telefon}</a><br /><a href={`mailto:${firma.email}`}>{firma.email}</a></p>
+		</div>
+		<div class="k-sloupec">
+			<h2 class="nadpis">Otevřeno</h2>
+			<dl class="doba">
+				{oteviraciDoba.map((d) => (<><dt>{d.den}</dt><dd>{d.cas}</dd></>))}
+			</dl>
+		</div>
+		<nav class="k-sloupec" aria-label="Patička">
+			<h2 class="nadpis">Stránky</h2>
+			<ul role="list" class="k-sloupec odkazy">
+				{menu.map((m) => <li><a href={u(m.href)}>{m.nazev}</a></li>)}
+			</ul>
+		</nav>
+	</div>
+	<div class="k-obal spodek">
+		<p>© {rok} BodyShift Benešov</p>
+		<p>Náhled webu. Fotky jsou dočasné z fotobanky.</p>
+	</div>
+</footer>
+
+<style>
+@layer dily {
+	.paticka { background: var(--zelena-950); color: var(--tx-svetly-2); padding-block: var(--m-8) var(--m-5); font-size: var(--t-maly); }
+	.mrizka { display: grid; gap: var(--m-7) var(--m-6); grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
+	.znacka { --mezera: var(--m-4); max-width: 22rem; }
+	.k-sloupec { --mezera: var(--m-3); }
+	.nadpis { font-family: var(--pismo); font-size: var(--t-stitek); letter-spacing: .09em; text-transform: uppercase; color: var(--merunka); font-weight: 650; }
+	.sit { color: var(--tx-svetly); }
+	a { color: var(--tx-svetly); text-decoration: none; }
+	a:hover { text-decoration: underline; }
+	.odkazy { --mezera: var(--m-2); }
+	.odkazy a { display: inline-block; padding-block: var(--m-1); }
+	.doba { display: grid; grid-template-columns: auto auto; justify-content: start; gap: var(--m-1) var(--m-4); }
+	.doba dd { margin: 0; color: var(--tx-svetly); font-variant-numeric: tabular-nums; }
+	.spodek { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--m-2) var(--m-5); margin-block-start: var(--m-8); padding-block-start: var(--m-5); border-top: 1px solid var(--cara-tma); }
+}
+</style>

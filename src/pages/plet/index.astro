@@ -1,0 +1,62 @@
+---
+import Zaklad from "../../layouts/Zaklad.astro";
+import PodUvod from "../../components/PodUvod.astro";
+import Kroky from "../../components/Kroky.astro";
+import Body from "../../components/Body.astro";
+import Rezervace from "../../components/Rezervace.astro";
+import Sipka from "../../components/Sipka.astro";
+import foto from "../../assets/fotky/osetreni-pena.jpg";
+import { sluzba } from "../../data/sluzby";
+import { firma } from "../../data/firma";
+const bio = sluzba("biolifting");
+const technologie = [
+	{ nazev: "Ultrazvuková špachtle", text: "Hloubkové vyčištění pleti s hřejivým gelem." },
+	{ nazev: "Mikroproudová lymfodrenáž", text: "Lepší prokrvení a odvedení zadržené vody." },
+	{ nazev: "Ultrazvuková fonoforéza", text: "Zklidní pleť a pomůže peptidovému séru proniknout hlouběji." },
+	{ nazev: "Vakuová termomasáž", text: "Zpevnění pleti, jemnější druhá brada a koutky." },
+	{ nazev: "Bezjehlová mezoterapie", text: "Jemné impulzy dopraví účinné látky séra hlouběji do pleti." },
+	{ nazev: "Ruční masáž", text: "Uvolnění, lepší tonus a prokrvení." },
+	{ nazev: "Světelná terapie", text: "Různé vlnové délky podpoří tvorbu kolagenu." },
+	{ nazev: "Lokální kryoterapie", text: "Chladem zklidní pleť a zmírní zarudnutí." },
+];
+const ucinky = ["Méně vrásek", "Výraznější kontury", "Menší druhá brada", "Méně zarudnutí a žilek", "Méně akné a mazu", "Pevnější, pružnější pleť"].map((nazev) => ({ nazev }));
+---
+<Zaklad titulek="Biolifting, omlazení pleti | BodyShift Benešov" popis={`Biolifting: osm technologií v jednom ošetření, ${bio.delka}, ${bio.cena}. Bez jehel a bez bolesti. Pobočka Benešov.`}>
+	<PodUvod stitek="Omlazení pleti" nadpis="Biolifting. Osm technologií, jedno ošetření." text="Neinvazivní omlazení, které vyhladí vrásky, zpevní kontury a dodá pleti jas. Bez jehel, bez bolesti a bez rekonvalescence: po ošetření jdete rovnou zpátky do svého dne." foto={foto} alt="Klientka s maskou na obličeji během ošetření pleti" ton="plet">
+		<ul role="list" class="k-rada stitky">
+			<li>{bio.delka}</li><li>Bezbolestné</li><li>Pro všechny typy pleti</li>
+		</ul>
+		<a class="tlacitko" href="#kontakt">Objednat ošetření <Sipka /></a>
+		<p slot="karta" class="sklo cena"><span>Kompletní ošetření</span><b>{bio.cena}</b></p>
+	</PodUvod>
+
+	<section class="sekce" aria-labelledby="prubeh-nadpis">
+		<div class="k-obal k-sloupec" style="--mezera: var(--m-7); --kroky-cislo: var(--merunka-tmava)">
+			<div class="hlava k-sloupec">
+				<h2 id="prubeh-nadpis">Jak ošetření probíhá: krok za krokem k pevnější pleti</h2>
+			</div>
+			<Kroky polozky={technologie} />
+		</div>
+	</section>
+
+	<section class="sekce" data-pozadi="merunka" aria-labelledby="ucinky-nadpis">
+		<div class="k-obal k-sloupec" style="--mezera: var(--m-7)">
+			<div class="hlava k-sloupec">
+				<h2 id="ucinky-nadpis">Co pro vaši pleť ošetření udělá</h2>
+				<p class="uvodni-text">Ošetření je vhodné pro ženy každého věku a všechny typy pleti. Efekt se s každým dalším ošetřením prohlubuje, proto doporučujeme sérii. Kolik ošetření a v jakých rozestupech, probereme na diagnostice.</p>
+			</div>
+			<Body polozky={ucinky} ton="plet" sloupec="19rem" />
+		</div>
+	</section>
+
+	<Rezervace nadpis="Dopřejte pleti 90 minut péče." text={`Vyplňte formulář a ozveme se ${firma.ozvemeSe} s termínem. Nebo nám rovnou zavolejte.`} tlacitko="Objednat ošetření" zajem="plet" />
+</Zaklad>
+
+<style>
+	.stitky { --mezera: var(--m-2); }
+	.stitky li { padding: var(--m-1) var(--m-3); border-radius: var(--r-pilulka); background: var(--bila); font-size: var(--t-maly); font-weight: 600; color: var(--zelena-950); }
+	.tlacitko { align-self: flex-start; }
+	.cena { display: grid; gap: var(--m-1); padding: var(--m-3) var(--m-5); }
+	.cena span { font-size: var(--t-maly); font-weight: 600; color: var(--tx-2); }
+	.cena b { font-family: var(--pismo-nadpis); font-size: var(--t-h2); letter-spacing: -.04em; line-height: 1; color: var(--zelena-950); white-space: nowrap; }
+</style>

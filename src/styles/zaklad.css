@@ -1,0 +1,90 @@
+/* Základ webu: jen stavba, žádný vzhled (pravidla ~/Vibecoding/Spolecne/jak-stavime-weby.md 11–19).
+   Hodnoty (mezery, šířky) nastavuje každý web svými proměnnými. Čísla tady jsou jen záchrana, když proměnná chybí.
+   Zdroj: Every Layout, CUBE CSS, Defensive CSS (vyzkum-stavba-webu.md). Kopie v projektech nesahat, měnit tady a zkopírovat. */
+
+/* Pořadí síly: pozdější vrstva vždy přebije dřívější, bez ohledu na selektor.
+   Co není v žádné vrstvě (starý kód webu), přebije všechno, proto jde základ zavést bez změny vzhledu. */
+@layer reset, zaklad, kostky, dily, vyjimky;
+
+@layer reset {
+	:where(*, *::before, *::after) { box-sizing: border-box; }
+	:where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+	:where(body) { margin: 0; min-height: 100svh; }
+	/* okraje ovládá rodič (gap, .k-sloupec, .k-text), ne prohlížeč */
+	:where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre) { margin: 0; }
+	:where(img, picture, video, canvas, svg) { display: block; }
+	/* max-width:100% jen u fotek a videí: u ikony SVG v mřížce se sloupci podle obsahu ji Safari spočítá užší
+	   a celá řada se posune (otisk Apexu 1. 12.). Ikona má velikost vždy zadanou. */
+	:where(img, picture, video, canvas) { max-width: 100%; }
+	:where(img, video) { height: auto; }
+	/* zaškrtávátko a posuvník písmo nemají, změna by je jen posunula (otisk Apexu 1. 12.) */
+	:where(input:not([type=checkbox], [type=radio], [type=range]), button, textarea, select) { font: inherit; color: inherit; }
+	/* dlouhé slovo, e-mail nebo odkaz nevyleze z krabice. break-word, ne anywhere: anywhere dovolí krabici zúžit se
+	   pod nejdelší slovo a tabulky a karty se přeskládají (zjištěno otiskem na Apexu 1. 12.) */
+	:where(p, li, dd, td, th, h1, h2, h3, h4, h5, h6, blockquote, figcaption) { overflow-wrap: break-word; }
+	:where(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+	:where(p) { text-wrap: pretty; }
+	:where(table) { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+	@media (prefers-reduced-motion: reduce) {
+		:where(*, *::before, *::after) { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+	}
+}
+
+/* Kostky rozložení: řeší jen KDE, nikdy JAK to vypadá. Předpona k- (kostka), ať se nepotká s třídami webu
+   (Apex má vlastní .pas, .text, .rada, zjištěno otiskem 1. 12.). Hodnota přes proměnnou na kostce nebo jejím rodiči.
+   Nástroje na časté případy, ne seznam povolených rozložení. */
+@layer kostky {
+	/* Obal: šířka obsahu a boční okraj. --max a --okraj nastaví web. */
+	.k-obal { width: min(100% - 2 * var(--okraj, 1rem), var(--max, 75rem)); margin-inline: auto; }
+
+	/* Přes celou šířku bez 100vw: mřížka se sloupci „okraj | obsah | okraj“, dítě s .k-na-sirku jde přes všechno. */
+	.k-plocha { display: grid; grid-template-columns: [cela-start] minmax(var(--okraj, 1rem), 1fr) [obsah-start] min(100% - 2 * var(--okraj, 1rem), var(--max, 75rem)) [obsah-end] minmax(var(--okraj, 1rem), 1fr) [cela-end]; }
+	.k-plocha > * { grid-column: obsah; min-width: 0; }
+	.k-plocha > .k-na-sirku { grid-column: cela; }
+
+	/* Sloupec: věci pod sebou, mezeru dává sloupec (gap), ne děti. */
+	.k-sloupec { display: flex; flex-direction: column; gap: var(--mezera, 1rem); }
+	.k-sloupec > * { min-width: 0; }
+
+	/* Řada: štítky, tlačítka, odkazy vedle sebe, když se nevejdou, zalomí se. */
+	.k-rada { display: flex; flex-wrap: wrap; gap: var(--mezera, 1rem); align-items: var(--zarovnani, center); justify-content: var(--rozlozeni, flex-start); }
+
+	/* Boční panel: úzký díl (.k-bocni-uzky) a široký zbytek vedle sebe, pod sebe až když se nevejdou.
+	   --uzky je šířka úzkého dílu, --zlom je nejmenší podíl širokého dílu, než se to zlomí pod sebe. */
+	.k-bocni { display: flex; flex-wrap: wrap; gap: var(--mezera, 1rem); }
+	.k-bocni > * { flex-grow: 999; flex-basis: 0; min-inline-size: var(--zlom, 50%); }
+	.k-bocni > .k-bocni-uzky { flex-grow: 1; flex-basis: var(--uzky, 20rem); min-inline-size: 0; }
+
+	/* Přepínač: 2–4 díly vedle sebe, pod sebe všechny najednou, když je kostka užší než --prah. */
+	.k-prepinac { display: flex; flex-wrap: wrap; gap: var(--mezera, 1rem); }
+	.k-prepinac > * { flex-grow: 1; flex-basis: calc((var(--prah, 40rem) - 100%) * 999); min-width: 0; }
+
+	/* Mřížka: tolik sloupců, kolik se vejde, každý aspoň --sloupec široký. */
+	.k-mrizka { display: grid; gap: var(--mezera, 1rem); grid-template-columns: repeat(auto-fit, minmax(min(var(--sloupec, 16rem), 100%), 1fr)); }
+	.k-mrizka > * { min-width: 0; }
+
+	/* Pás: vodorovně posuvná řada (karty, fotky), posouvá se pás, ne stránka. */
+	.k-pas { display: flex; gap: var(--mezera, 1rem); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; }
+	.k-pas > * { flex: 0 0 var(--polozka, auto); scroll-snap-align: start; }
+
+	/* Rám: obrázek nebo video v pevném poměru stran, ořízne se, nedeformuje. */
+	.k-ram { aspect-ratio: var(--pomer, 16 / 9); overflow: clip; }
+	.k-ram > :is(img, video, picture) { width: 100%; height: 100%; object-fit: cover; }
+
+	/* Text z panelu nebo CMS: mezery mezi odstavci, nadpisy a seznamy určuje tenhle obal, ne prvky. */
+	.k-text > * + * { margin-block-start: var(--mezera-textu, 1em); }
+	.k-text > :is(h2, h3, h4) { margin-block-start: var(--mezera-nadpisu, 1.5em); }
+	.k-text > :is(h2, h3, h4) + * { margin-block-start: var(--mezera-pod-nadpisem, .5em); }
+
+	/* Tabulka: na úzké obrazovce se posouvá tabulka, ne stránka.
+	   HTML: <div class="k-tabulka-obal" role="region" tabindex="0" aria-labelledby="id-nadpisu"><table>… */
+	.k-tabulka-obal { overflow-x: auto; max-width: 100%; }
+	.k-tabulka-obal:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+	/* Vrstvy: díl s ozdobou za obsahem. Ozdoba .k-ozdoba jde pod obsah, ale nad pozadí rodiče. */
+	.k-vrstvy { position: relative; isolation: isolate; }
+	.k-vrstvy > .k-ozdoba { position: absolute; z-index: -1; pointer-events: none; }
+
+	/* Skryté pro oči, čitelné pro čtečky (popisky tabulek, ikon). */
+	.k-jen-ctecka { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

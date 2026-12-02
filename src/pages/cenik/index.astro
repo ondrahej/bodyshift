@@ -1,0 +1,70 @@
+---
+import Zaklad from "../../layouts/Zaklad.astro";
+import Sipka from "../../components/Sipka.astro";
+import { sluzby } from "../../data/sluzby";
+import { firma } from "../../data/firma";
+import { u } from "../../data/odkazy";
+---
+<Zaklad titulek="Ceník | BodyShift Benešov" popis="Ceník hubnutí, omlazení pleti a péče o tělo v BodyShift Benešov. Ceny včetně DPH.">
+	<section class="sekce cenik" aria-labelledby="cenik-nadpis">
+		<div class="k-obal k-sloupec" style="--mezera: var(--m-7)">
+			<div class="hlava k-sloupec">
+				<p class="stitek">Ceník</p>
+				<h1 id="cenik-nadpis">Jasné ceny bez překvapení.</h1>
+				<p class="uvodni-text">Program hubnutí sestavujeme na míru, proto jeho cenu probereme na konzultaci.</p>
+			</div>
+			<div class="k-tabulka-obal" tabindex="0" role="region" aria-labelledby="cenik-nadpis">
+				<table>
+					<caption class="k-jen-ctecka">Ceník služeb</caption>
+					<thead><tr><th scope="col">Služba</th><th scope="col">Co zahrnuje</th><th scope="col" class="vpravo">Cena</th></tr></thead>
+					<tbody>
+						{sluzby.map((s) => (
+							<tr data-kategorie={s.kategorie}>
+								<th scope="row"><span class="kategorie">{s.kategorie}</span>{s.nazev}</th>
+								<td>{s.popis}{s.delka && <span class="delka">{s.delka}</span>}</td>
+								<td class="vpravo"><b>{s.cena}</b>{s.poznamka && <span>{s.poznamka}</span>}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			<p class="poznamka">Ceny jsou včetně DPH. Akční ceny platí do odvolání.</p>
+			<div class="nevite oblak">
+				<div class="k-sloupec">
+					<h2>Nevíte, co vybrat?</h2>
+					<p>Zavolejte nám, rádi poradíme. <a href={firma.telefonOdkaz}>{firma.telefon}</a></p>
+				</div>
+				<a class="tlacitko" href={u("/#kontakt")}>Rezervovat konzultaci <Sipka /></a>
+			</div>
+		</div>
+	</section>
+</Zaklad>
+
+<style>
+	.cenik { padding-block-start: var(--m-8); }
+	table { width: 100%; border-collapse: collapse; }
+	th, td { text-align: start; vertical-align: top; padding: var(--m-5) var(--m-4); border-bottom: 1px solid var(--cara); }
+	th:first-child, td:first-child { padding-inline-start: 0; }
+	th:last-child, td:last-child { padding-inline-end: 0; }
+	thead th { font-size: var(--t-stitek); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--tx-2); padding-block: var(--m-3); border-bottom: 2px solid var(--zelena-900); }
+	tbody th { font-family: var(--pismo-nadpis); font-size: var(--t-h3); line-height: 1.25; color: var(--zelena-950); width: 32%; }
+	.kategorie { display: block; font-family: var(--pismo); font-size: var(--t-stitek); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--zelena-700); margin-block-end: var(--m-1); }
+	tr[data-kategorie="Pleť"] .kategorie { color: var(--merunka-tmava); }
+	td { color: var(--tx-2); }
+	.delka { display: block; font-weight: 600; color: var(--tx); margin-block-start: var(--m-1); }
+	.vpravo { text-align: end; white-space: nowrap; }
+	td.vpravo b { display: block; font-family: var(--pismo-nadpis); font-size: var(--t-h3); color: var(--zelena-950); font-variant-numeric: tabular-nums; }
+	td.vpravo span { font-size: var(--t-maly); }
+	.poznamka { font-size: var(--t-maly); color: var(--tx-2); }
+	.nevite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-5); padding: clamp(1.25rem, .5rem + 3vw, 3rem); background: var(--salvej); }
+	.nevite .k-sloupec { --mezera: var(--m-2); }
+	.nevite a:not(.tlacitko) { font-weight: 650; white-space: nowrap; }
+	/* Na úzkém displeji řádek pod sebe: služba, popis, cena. Bez vodorovného posouvání. */
+	@media (width < 40rem) {
+		thead { display: none; }
+		tr { display: grid; gap: var(--m-2); padding-block: var(--m-5); border-bottom: 1px solid var(--cara); }
+		th, td, tbody th { padding: 0; border: 0; width: auto; }
+		.vpravo { text-align: start; white-space: normal; }
+		td.vpravo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m-2); }
+	}
+</style>

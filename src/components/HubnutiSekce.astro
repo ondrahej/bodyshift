@@ -1,0 +1,61 @@
+---
+import { Picture } from "astro:assets";
+import foto from "../assets/fotky/konzultace.jpg";
+import Sipka from "./Sipka.astro";
+import { u } from "../data/odkazy";
+const body = [
+	{ nazev: "Odborné vedení", text: "Nutriční specialista, který vás zná jménem." },
+	{ nazev: "Individuální plán", text: "Podle rozboru krve, měření a vašeho životního stylu." },
+	{ nazev: "Normální jídlo", text: "Žádné prášky ani drahé doplňky. Nakupujete v běžném obchodě." },
+	{ nazev: "Trvalý výsledek", text: "Učíte se jíst, ne držet dietu." },
+];
+---
+<section class="sekce" aria-labelledby="hubnuti-nadpis">
+	<div class="k-obal k-sloupec obsah">
+		<div class="fotokarta oblak">
+			<Picture src={foto} formats={["avif", "webp"]} widths={[640, 1000, 1600]} sizes="(width < 80rem) 94vw, 80rem" alt="Nutriční specialistka sepisuje s klientkou plán" class="foto" />
+			<div class="prekryv k-sloupec">
+				<p class="stitek">Hubnutí</p>
+				<h2 id="hubnuti-nadpis">Hubnutí, které respektuje vaše tělo.</h2>
+				<p class="uvodni-text">Univerzální diety nefungují, protože každý z nás má jiný metabolismus, jiný den a jiné chutě. Plán stavíme na vašich výsledcích, ne na tabulkách.</p>
+			</div>
+			<p class="sklo stitek-foto">Plán na míru z běžných potravin</p>
+		</div>
+		<div class="pod">
+			<div class="k-sloupec texty">
+				<p><strong>Pro koho:</strong> pro dospělé i děti a seniory. Pro ty, kdo chtějí shodit pár kil, i pro ty, kdo jich potřebují desítky.</p>
+				<p><strong>Zdraví na prvním místě:</strong> správná váha často pomůže i s tlakem, cholesterolem, cukrem nebo klouby. Mnoho klientů cítí změnu už po prvních týdnech.</p>
+				<a class="tlacitko" href={u("/hubnuti/")}>Chci zhubnout s plánem na míru <Sipka /></a>
+			</div>
+			<ul role="list" class="body">
+				{body.map((b) => (<li><h3>{b.nazev}</h3><p>{b.text}</p></li>))}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.obsah { --mezera: var(--m-7); }
+	/* Text přes fotku: fotka a text v jedné buňce mřížky, výška podle obsahu */
+	.fotokarta { display: grid; grid-template-columns: minmax(0, 1fr); min-height: clamp(30rem, 20rem + 25vw, 42rem); overflow: clip; isolation: isolate; background: var(--zelena-950); }
+	.fotokarta > :global(*) { grid-area: 1 / 1; }
+	.fotokarta :global(picture) { display: block; height: 100%; contain: size; } /* fotka nediktuje výšku, jen vyplní kartu */
+	.fotokarta :global(.foto) { object-position: 50% 35%; }
+	.fotokarta::after { content: ""; grid-area: 1 / 1; background: linear-gradient(to top, var(--zelena-950) 8%, var(--sklo-tma) 45%, transparent 75%); pointer-events: none; }
+	.prekryv { z-index: 1; align-self: end; --mezera: var(--m-4); padding: clamp(1.25rem, .5rem + 3vw, 4rem); max-width: 48rem; }
+	.prekryv h2 { color: var(--tx-svetly); max-width: 16ch; }
+	.prekryv .stitek { color: var(--merunka); }
+	.prekryv .uvodni-text { color: var(--tx-svetly-2); }
+	.stitek-foto { z-index: 1; align-self: start; justify-self: end; margin: var(--m-5); padding: var(--m-3) var(--m-4); font-weight: 650; font-size: var(--t-maly); color: var(--zelena-950); max-width: 14rem; line-height: 1.35; }
+	.pod { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--m-7); align-items: start; }
+	.texty { --mezera: var(--m-4); font-size: var(--t-velky); color: var(--tx-2); }
+	.texty strong { color: var(--zelena-950); }
+	.texty .tlacitko { align-self: flex-start; margin-block-start: var(--m-3); }
+	.body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--m-5); }
+	.body li { display: grid; gap: var(--m-2); align-content: start; border-top: 2px solid var(--zelena-900); padding-block-start: var(--m-4); }
+	.body p { color: var(--tx-2); }
+	@media (width < 56rem) { .pod { grid-template-columns: minmax(0, 1fr); } }
+	@media (width < 30rem) { .stitek-foto { margin: var(--m-3); } }
+}
+</style>

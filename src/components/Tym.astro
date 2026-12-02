@@ -1,0 +1,39 @@
+---
+import { Picture } from "astro:assets";
+import t1 from "../assets/fotky/tym-1.jpg";
+import t2 from "../assets/fotky/tym-2.jpg";
+import t3 from "../assets/fotky/tym-3.jpg";
+// Jména a fotky týmu v podkladech chybí. Dočasné fotky z fotobanky, jména doplní pobočka.
+const lide = [
+	{ foto: t1, role: "Nutriční specialistka" },
+	{ foto: t2, role: "Nutriční specialista" },
+	{ foto: t3, role: "Kosmetička" },
+];
+---
+<section class="sekce" aria-labelledby="tym-nadpis">
+	<div class="k-obal k-sloupec obsah">
+		<div class="hlava k-sloupec">
+			<h2 id="tym-nadpis">Lidé, kteří vás povedou</h2>
+			<p class="uvodni-text">Nutriční specialisté a kosmetičky, kteří mají radost z každého vašeho úspěchu.</p>
+		</div>
+		<ul role="list" class="lide">
+			{lide.map((c) => (
+				<li>
+					<div class="k-ram oblak"><Picture src={c.foto} formats={["avif", "webp"]} widths={[400, 700]} sizes="(width < 56rem) 90vw, 30vw" alt="" class="foto" /></div>
+					<h3>Jméno doplníme</h3>
+					<p>{c.role}</p>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.obsah { --mezera: var(--m-7); }
+	.lide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--m-6) var(--m-5); }
+	.lide li { display: grid; gap: var(--m-1); align-content: start; }
+	.k-ram { --pomer: 4 / 5; margin-block-end: var(--m-3); background: var(--salvej); }
+	.lide p { color: var(--tx-2); }
+}
+</style>

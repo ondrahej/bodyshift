@@ -1,0 +1,70 @@
+---
+import Logo from "./Logo.astro";
+import { menu, u } from "../data/odkazy";
+import { firma } from "../data/firma";
+const cesta = Astro.url.pathname;
+---
+<header class="hlavicka">
+	<div class="k-obal radek">
+		<a href={u("/")} class="domu" aria-label="BodyShift, úvod"><Logo /></a>
+		<nav aria-label="Hlavní menu" class="menu" id="menu">
+			<ul role="list">
+				{menu.map((m) => (
+					<li><a href={u(m.href)} aria-current={cesta === u(m.href) ? "page" : undefined}>{m.nazev}</a></li>
+				))}
+			</ul>
+			<a class="telefon" href={firma.telefonOdkaz}>{firma.telefon}</a>
+		</nav>
+		<div class="akce">
+			<a class="tlacitko rezervace" href={u("/#kontakt")}>Rezervovat</a>
+			<button class="prepinac" type="button" aria-controls="menu" aria-expanded="false" aria-label="Otevřít menu">
+				<span></span><span></span>
+			</button>
+		</div>
+	</div>
+</header>
+
+<script>
+	const b = document.querySelector<HTMLButtonElement>(".prepinac");
+	const h = document.querySelector(".hlavicka");
+	b?.addEventListener("click", () => {
+		const otevreno = b.getAttribute("aria-expanded") === "true";
+		b.setAttribute("aria-expanded", String(!otevreno));
+		b.setAttribute("aria-label", otevreno ? "Otevřít menu" : "Zavřít menu");
+		h?.toggleAttribute("data-otevreno", !otevreno);
+	});
+	document.querySelectorAll(".menu a").forEach((a) => a.addEventListener("click", () => {
+		b?.setAttribute("aria-expanded", "false");
+		h?.removeAttribute("data-otevreno");
+	}));
+</script>
+
+<style>
+@layer dily {
+	.hlavicka { position: sticky; top: 0; z-index: var(--z-hlavicka); background: var(--krem); border-bottom: 1px solid var(--cara); }
+	.radek { display: flex; align-items: center; justify-content: space-between; gap: var(--m-5); min-height: var(--header-h); }
+	.domu { text-decoration: none; flex: none; }
+	.menu { display: flex; align-items: center; gap: var(--m-6); }
+	.menu ul { display: flex; gap: var(--m-5); }
+	.menu a { text-decoration: none; font-weight: 550; color: var(--tx); padding-block: var(--m-2); }
+	.menu ul a:hover, .menu a[aria-current] { color: var(--zelena-700); text-decoration: underline; text-decoration-thickness: 2px; }
+	.telefon { white-space: nowrap; font-weight: 650; }
+	.akce { display: flex; align-items: center; gap: var(--m-3); }
+	.rezervace { min-height: 2.75rem; padding-inline: var(--m-5); }
+	.prepinac { display: none; }
+
+	/* Hranice 62rem: pod ní se menu s telefonem a tlačítkem do řádku nevejde. */
+	@media (width < 62rem) {
+		.prepinac { display: grid; place-content: center; gap: .4rem; width: 2.75rem; height: 2.75rem; border-radius: var(--r-pilulka); border: 1px solid var(--cara); background: var(--bila); cursor: pointer; }
+		.prepinac span { display: block; width: 1.1rem; height: 2px; background: var(--zelena-950); transition: transform .3s var(--krivka); }
+		[data-otevreno] .prepinac span:first-child { transform: translateY(.22rem) rotate(45deg); }
+		[data-otevreno] .prepinac span:last-child { transform: translateY(-.22rem) rotate(-45deg); }
+		.menu { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: var(--m-4); padding: var(--m-5) var(--okraj) var(--m-6); background: var(--krem); border-bottom: 1px solid var(--cara); box-shadow: var(--stin); }
+		[data-otevreno] .menu { display: flex; }
+		.menu ul { flex-direction: column; gap: 0; }
+		.menu ul a { display: block; padding-block: var(--m-3); font-family: var(--pismo-nadpis); font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; border-bottom: 1px solid var(--cara); }
+		.telefon { padding-block: var(--m-3); }
+	}
+	@media (width < 24rem) { .rezervace { display: none; } }
+}
+</style>

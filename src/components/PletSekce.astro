@@ -1,0 +1,82 @@
+---
+import { Picture } from "astro:assets";
+import foto from "../assets/fotky/osetreni-tma.jpg";
+import Kroky from "./Kroky.astro";
+import Sipka from "./Sipka.astro";
+import { u } from "../data/odkazy";
+import { sluzba } from "../data/sluzby";
+const bio = sluzba("biolifting");
+const prinosy = [
+	{ nazev: "Vyhlazení vrásek", text: "Jemnější linky, svěží výraz." },
+	{ nazev: "Zpevnění kontur", text: "Lícní kosti, brada, krk." },
+	{ nazev: "Hloubkové vyčištění", text: "Čistá pleť, stažené póry." },
+	{ nazev: "Dlouhotrvající efekt", text: "Změna, ne jednorázové wow." },
+];
+const kroky = [
+	{ nazev: "Diagnostika pleti", text: "Typ, stav a potřeby vaší pleti." },
+	{ nazev: "Plán ošetření", text: "Kúra na míru: počet, rozestupy, domácí péče." },
+	{ nazev: "Ošetření v kúře", text: "Přístrojová i ruční péče, efekt sílí." },
+	{ nazev: "Domácí péče", text: "Kosmetika, která výsledek prodlouží." },
+	{ nazev: "Udržovací ošetření", text: "Jednou za čas, aby efekt vydržel." },
+];
+---
+<section class="sekce" data-pozadi="merunka" aria-labelledby="plet-nadpis">
+	<div class="k-obal k-sloupec obsah">
+		<div class="horni">
+			<div class="oblouk">
+				<Picture src={foto} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 94vw, 36vw" alt="Kosmetička nanáší klientce masku při ošetření pleti" class="foto" />
+				<p class="sklo cena"><span>{bio.nazev.split(",")[0]} · {bio.delka}</span><b>{bio.cena}</b></p>
+			</div>
+			<div class="k-sloupec text">
+				<p class="stitek" data-ton="plet">Omlazující péče o pleť</p>
+				<h2 id="plet-nadpis">Mladší pleť bez skalpelu. A na dlouho.</h2>
+				<p class="uvodni-text">Neinvazivní ošetření, za která vám pleť poděkuje nejen dnes večer, ale i za půl roku. Podpoříme tvorbu kolagenu, zpevníme kontury a obnovíme jas.</p>
+				<ul role="list" class="prinosy">
+					{prinosy.map((p) => (<li><h3>{p.nazev}</h3><p>{p.text}</p></li>))}
+				</ul>
+			</div>
+		</div>
+		<div class="prubeh k-sloupec">
+			<h3 class="podnadpis">Jak péče o pleť probíhá</h3>
+			<Kroky polozky={kroky} />
+		</div>
+		<div class="zaver">
+			<p><strong>Krása začíná uvnitř.</strong> Klienti, kteří u nás zároveň upravují stravování, často vidí změnu i na pleti.</p>
+			<div class="k-rada">
+				<a class="tlacitko" href={u("/?zajem=plet#kontakt")}>Objednat diagnostiku pleti <Sipka /></a>
+				<a class="tlacitko" data-styl="svetle" href={u("/plet/")}>Jak probíhá biolifting</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.obsah { --mezera: var(--m-8); --kroky-cislo: var(--merunka-tmava); --kroky-cara: var(--merunka); }
+	.horni { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: var(--m-8); align-items: center; }
+	/* Oblouk: fotka v klenbě, cena na skle přes spodní okraj */
+	.oblouk { display: grid; grid-template-columns: minmax(0, 1fr); aspect-ratio: 4 / 5; border-radius: 50vw 50vw var(--r-velky) var(--r-velky); overflow: clip; isolation: isolate; }
+	.oblouk > :global(*) { grid-area: 1 / 1; }
+	.oblouk :global(picture) { display: block; height: 100%; }
+	.cena { z-index: 1; align-self: end; justify-self: start; display: grid; gap: var(--m-1); margin: var(--m-5); padding: var(--m-3) var(--m-5); }
+	.cena span { font-size: var(--t-maly); font-weight: 600; color: var(--tx-2); }
+	.cena b { font-family: var(--pismo-nadpis); font-size: var(--t-h2); letter-spacing: -.04em; line-height: 1; color: var(--zelena-950); white-space: nowrap; }
+	.text { --mezera: var(--m-5); }
+	.prinosy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-5); margin-block-start: var(--m-3); }
+	.prinosy li { display: grid; gap: var(--m-1); align-content: start; border-top: 2px solid var(--merunka-tmava); padding-block-start: var(--m-3); }
+	.prinosy p { color: var(--tx-2); }
+	.prubeh { --mezera: var(--m-6); }
+	.podnadpis { font-size: var(--t-h2); line-height: 1.05; letter-spacing: -.03em; }
+	.zaver { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--m-5) var(--m-7); align-items: center; padding: var(--m-6); border-radius: var(--r); background: var(--bila); }
+	.zaver p { font-size: var(--t-velky); color: var(--tx-2); max-width: 40rem; }
+	.zaver strong { color: var(--zelena-950); }
+	@media (width < 62rem) { .zaver { grid-template-columns: minmax(0, 1fr); } }
+	@media (width < 56rem) {
+		.horni { grid-template-columns: minmax(0, 1fr); gap: var(--m-6); }
+		.oblouk { aspect-ratio: 1; }
+	}
+	@media (width < 30rem) {
+		.prinosy { grid-template-columns: minmax(0, 1fr); }
+	}
+}
+</style>

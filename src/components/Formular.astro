@@ -1,0 +1,93 @@
+---
+// Rezervační formulář. GitHub Pages nemá server, takže zatím jen ověří pole a poctivě řekne, že náhled neodesílá.
+import { firma } from "../data/firma";
+import Sipka from "./Sipka.astro";
+interface Props { id: string; plny?: boolean; tlacitko: string; zajem?: "hubnuti" | "plet" | "oboji" }
+const { id, plny = false, tlacitko, zajem } = Astro.props;
+const volby = [ { hodnota: "hubnuti", nazev: "Hubnutí" }, { hodnota: "plet", nazev: "Omlazení pleti" }, { hodnota: "oboji", nazev: "Obojí" } ];
+---
+<form class="formular" id={id} novalidate data-formular>
+	<div class="pole">
+		<label for={`${id}-jmeno`}>Jméno a příjmení</label>
+		<input id={`${id}-jmeno`} name="jmeno" type="text" autocomplete="name" required aria-describedby={`${id}-jmeno-chyba`} />
+		<p class="chyba" id={`${id}-jmeno-chyba`} data-chyba="Napište prosím, jak vám máme říkat."></p>
+	</div>
+	<div class="pole">
+		<label for={`${id}-telefon`}>Telefon</label>
+		<input id={`${id}-telefon`} name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="[+0-9 ]{9,}" aria-describedby={`${id}-telefon-chyba`} />
+		<p class="chyba" id={`${id}-telefon-chyba`} data-chyba="Telefon potřebujeme, ať vám můžeme zavolat s termínem."></p>
+	</div>
+	{plny && (
+		<div class="pole">
+			<label for={`${id}-email`}>E-mail <span class="nepovinne">nepovinné</span></label>
+			<input id={`${id}-email`} name="email" type="email" autocomplete="email" aria-describedby={`${id}-email-chyba`} />
+			<p class="chyba" id={`${id}-email-chyba`} data-chyba="V e-mailu je asi překlep."></p>
+		</div>
+	)}
+	{plny ? (
+		<fieldset class="pole">
+			<legend>Mám zájem o</legend>
+			<div class="volby">
+				{volby.map((v) => (
+					<label class="volba"><input type="radio" name="zajem" value={v.hodnota} checked={v.hodnota === (zajem ?? "hubnuti")} /><span>{v.nazev}</span></label>
+				))}
+			</div>
+		</fieldset>
+	) : (
+		<input type="hidden" name="zajem" value={zajem ?? "hubnuti"} />
+	)}
+	<div class="pole">
+		<label class="souhlas"><input type="checkbox" name="souhlas" required aria-describedby={`${id}-souhlas-chyba`} /><span>Souhlasím se zpracováním osobních údajů za účelem rezervace.</span></label>
+		<p class="chyba" id={`${id}-souhlas-chyba`} data-chyba="Bez souhlasu vás nemůžeme objednat."></p>
+	</div>
+	<button class="tlacitko" type="submit">{tlacitko} <Sipka /></button>
+	<p class="stav" role="status" aria-live="polite" hidden data-stav>Díky! Tohle je zatím náhled webu, takže formulář nic neodeslal. Do spuštění nám prosím zavolejte na <a href={firma.telefonOdkaz}>{firma.telefon}</a>.</p>
+</form>
+
+<script>
+	// Předvyplní zájem z odkazu (?zajem=plet#kontakt) a ověří pole až po odeslání, pak průběžně.
+	const zajem = new URLSearchParams(location.search).get("zajem");
+	document.querySelectorAll<HTMLFormElement>("[data-formular]").forEach((f) => {
+		if (zajem) f.querySelector<HTMLInputElement>(`input[name=zajem][value="${CSS.escape(zajem)}"]`)?.click();
+		const ukaz = (el: HTMLInputElement) => {
+			const chyba = document.getElementById(el.getAttribute("aria-describedby") ?? "");
+			const spatne = !el.checkValidity();
+			el.toggleAttribute("aria-invalid", spatne);
+			if (chyba) chyba.textContent = spatne ? chyba.dataset.chyba ?? "" : "";
+			return !spatne;
+		};
+		const pole = [...f.querySelectorAll<HTMLInputElement>("input[aria-describedby]")];
+		f.addEventListener("submit", (e) => {
+			e.preventDefault();
+			const ok = pole.map(ukaz).every(Boolean);
+			if (!ok) { pole.find((p) => p.hasAttribute("aria-invalid"))?.focus(); return; }
+			f.querySelector<HTMLElement>("[data-stav]")!.hidden = false;
+		});
+		pole.forEach((p) => p.addEventListener(p.type === "checkbox" ? "change" : "input", () => { if (p.hasAttribute("aria-invalid")) ukaz(p); }));
+	});
+</script>
+
+<style>
+@layer dily {
+	.formular { display: grid; gap: var(--m-4); }
+	.pole { display: grid; gap: var(--m-2); border: 0; padding: 0; margin: 0; min-width: 0; }
+	label, legend { font-weight: 600; font-size: var(--t-maly); color: var(--zelena-950); padding: 0; }
+	.nepovinne { font-weight: 400; color: var(--tx-2); }
+	input:is([type=text], [type=tel], [type=email]) { width: 100%; min-height: 3.25rem; padding: var(--m-3) var(--m-4); border: 1px solid var(--cara); border-radius: var(--r-maly); background: var(--bila); color: var(--tx); font: inherit; }
+	input:is([type=text], [type=tel], [type=email]):focus-visible { outline: 2px solid var(--zelena-700); outline-offset: 1px; border-color: var(--zelena-700); }
+	input[aria-invalid] { border-color: var(--merunka-tmava); }
+	.chyba { font-size: var(--t-maly); color: var(--merunka-tmava); font-weight: 600; }
+	.chyba:empty { display: none; }
+	.volby { display: flex; flex-wrap: wrap; gap: var(--m-2); }
+	.volba { position: relative; }
+	.volba input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+	.volba span { display: inline-flex; align-items: center; min-height: 2.75rem; padding: var(--m-2) var(--m-4); border: 1px solid var(--cara); border-radius: var(--r-pilulka); background: var(--bila); font-weight: 600; }
+	.volba input:checked + span { background: var(--zelena-900); border-color: var(--zelena-900); color: var(--tx-svetly); }
+	.volba input:focus-visible + span { outline: 2px solid var(--zelena-700); outline-offset: 2px; }
+	.souhlas { display: flex; align-items: flex-start; gap: var(--m-3); font-weight: 400; color: var(--tx-2); cursor: pointer; }
+	.souhlas input { flex: none; width: 1.25rem; height: 1.25rem; margin: calc((1lh - 1.25rem) / 2) 0 0; accent-color: var(--zelena-900); }
+	button { justify-self: start; }
+	.stav { padding: var(--m-4); border-radius: var(--r-maly); background: var(--salvej-svetla); color: var(--zelena-950); }
+	@media (width < 30rem) { button { justify-self: stretch; } }
+}
+</style>

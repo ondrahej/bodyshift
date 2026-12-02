@@ -1,0 +1,117 @@
+---
+import { Picture } from "astro:assets";
+import portret from "../assets/fotky/portret.jpg";
+import Sipka from "./Sipka.astro";
+import { firma } from "../data/firma";
+import { u } from "../data/odkazy";
+---
+<section class="uvod" aria-labelledby="uvod-nadpis">
+	<div class="k-obal">
+		<div class="karta oblak">
+			<div class="text k-sloupec">
+				<p class="misto"><span class="tecka" aria-hidden="true"></span>{firma.pobocka} · {firma.ulice}</p>
+				<h1 id="uvod-nadpis">Změňte tělo <span class="posun">jednou</span> provždy.</h1>
+				<p class="uvodni-text">Hubnutí podle vašeho metabolismu a omlazení pleti s efektem, který vydrží. Bez hladovění, bez zázračných pilulek, s odborníkem po boku.</p>
+				<div class="k-rada tlacitka">
+					<a class="tlacitko" href={u("/#kontakt")}>Rezervovat konzultaci zdarma <Sipka /></a>
+				</div>
+				<div class="k-rada cesty">
+					<a href={u("/hubnuti/")} class="cesta">Chci zhubnout</a>
+					<a href={u("/plet/")} class="cesta" data-ton="plet">Chci omladit pleť</a>
+				</div>
+			</div>
+
+			<div class="obraz">
+				<Picture src={portret} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 92vw, 40vw" alt="Usměvavá žena v bílém tričku" class="foto-osoby" loading="eager" fetchpriority="high" />
+				<div class="sklo merak" aria-label="Metabolický věk změříme při první návštěvě">
+					<p class="merak-nazev">Metabolický věk</p>
+					<p class="merak-hodnota" aria-hidden="true"><b data-losuj>??</b> let</p>
+					<p class="merak-popis">Kolik je doopravdy vašemu tělu? Změříme to při první návštěvě.</p>
+				</div>
+				<div class="sklo slozeni">
+					<p class="merak-nazev">Složení těla</p>
+					<ul role="list">
+						<li><span>Tuk</span><i style="--d:.62" aria-hidden="true"></i></li>
+						<li><span>Svaly</span><i style="--d:.78" aria-hidden="true"></i></li>
+						<li><span>Voda</span><i style="--d:.54" aria-hidden="true"></i></li>
+						<li><span>Viscerální tuk</span><i style="--d:.36" aria-hidden="true"></i></li>
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		<ul role="list" class="fakta">
+			<li class="udaj"><b>0 Kč</b><span>úvodní konzultace, nezávazně</span></li>
+			<li class="udaj"><b>0,5–1 kg</b><span>zdravé tempo hubnutí za týden</span></li>
+			<li class="udaj"><b>do 24 h</b><span>se vám ozveme s termínem</span></li>
+		</ul>
+	</div>
+</section>
+
+<script>
+	// „Měření“: číslo chvíli běhá a zůstane otazník. Jen pohyb, bez vlivu na rozložení.
+	const el = document.querySelector<HTMLElement>("[data-losuj]");
+	const klid = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (el && !klid) {
+		let n = 0;
+		const t = setInterval(() => {
+			el.textContent = String(24 + Math.floor(Math.random() * 30));
+			if (++n > 22) { clearInterval(t); el.textContent = "??"; }
+		}, 70);
+	}
+</script>
+
+<style>
+@layer dily {
+	.uvod { padding-block: var(--m-4) 0; }
+	.karta { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); background: var(--salvej); overflow: clip; isolation: isolate; }
+	.text { --mezera: var(--m-5); padding: clamp(2rem, 1rem + 4vw, 5rem); padding-inline-end: var(--m-4); align-self: center; }
+	.misto { display: inline-flex; align-items: center; gap: var(--m-2); font-weight: 600; font-size: var(--t-maly); color: var(--zelena-700); }
+	.tecka { width: .5rem; height: .5rem; border-radius: 50%; background: var(--zelena-700); flex: none; box-shadow: 0 0 0 .25rem var(--sklo); }
+	h1 { font-size: var(--t-mega); line-height: .95; letter-spacing: -.045em; max-width: 9ch; }
+	/* „jednou“ je posunuté jako v logu: posun je značka */
+	.posun { display: inline-block; color: var(--zelena-700); transform: translateY(-.12em); }
+	.uvodni-text { color: var(--tx); max-width: 32rem; }
+	.cesty { --mezera: var(--m-2); }
+	.cesta { display: inline-flex; align-items: center; min-height: 2.75rem; padding: var(--m-2) var(--m-4); border-radius: var(--r-pilulka); background: var(--sklo); font-weight: 600; text-decoration: none; color: var(--zelena-950); border: 1px solid var(--bila); }
+	.cesta::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--zelena-500); margin-inline-end: var(--m-2); flex: none; }
+	.cesta[data-ton="plet"]::before { background: var(--merunka-tmava); }
+	.cesta:hover { background: var(--bila); }
+
+	/* Fotka a kartičky v jedné buňce mřížky, ne absolutně: kartička roste s textem. */
+	.obraz { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 100%; }
+	.obraz > * { grid-column: 1; }
+	.obraz :global(picture) { grid-row: 1 / -1; align-self: stretch; }
+	/* Bílé pozadí portrétu se rozpustí do šalvějové plochy */
+	.obraz :global(picture) { height: 100%; }
+	.obraz :global(.foto-osoby) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; mix-blend-mode: multiply; filter: brightness(1.12) contrast(1.04); -webkit-mask-image: linear-gradient(to right, transparent, var(--maska) 18%); mask-image: linear-gradient(to right, transparent, var(--maska) 18%); }
+	.merak, .slozeni { position: relative; z-index: 1; margin: var(--m-5); padding: var(--m-4) var(--m-5); }
+	.merak { grid-row: 2; justify-self: start; max-width: 17rem; animation: vyjed .9s .3s var(--krivka) both; }
+	.slozeni { grid-row: 1; align-self: start; justify-self: end; width: min(15rem, 100% - 2 * var(--m-5)); animation: vyjed .9s .5s var(--krivka) both; }
+	.merak-nazev { font-size: var(--t-stitek); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--zelena-700); }
+	.merak-hodnota { font-family: var(--pismo-nadpis); font-size: 1.25rem; font-weight: 600; color: var(--zelena-950); }
+	.merak-hodnota b { font-size: var(--t-cislo); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; }
+	.merak-popis { font-size: var(--t-maly); color: var(--tx-2); line-height: 1.45; }
+	.slozeni ul { display: grid; gap: var(--m-2); margin-block-start: var(--m-3); }
+	.slozeni li { display: grid; gap: var(--m-1); font-size: var(--t-stitek); font-weight: 600; color: var(--tx-2); }
+	.slozeni i { display: block; height: .4rem; border-radius: var(--r-pilulka); background: var(--salvej); overflow: clip; }
+	.slozeni i::after { content: ""; display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--zelena-700); transform-origin: left; transform: scaleX(var(--d)); animation: rust 1.4s .8s var(--krivka) both; }
+
+	.fakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--m-6); padding-block-start: var(--m-7); padding-inline: clamp(0rem, 2vw, 2rem); }
+	.fakta .udaj { border-top: 2px solid var(--zelena-900); padding-block-start: var(--m-4); }
+
+	@keyframes vyjed { from { opacity: 0; transform: translateY(1.5rem); } }
+	@keyframes rust { from { transform: scaleX(0); } }
+
+	/* Hranice 56rem: pod ní je text vedle fotky moc úzký (nadpis by se lámal po slovech) */
+	@media (width < 56rem) {
+		.karta { grid-template-columns: minmax(0, 1fr); }
+		.text { padding-inline-end: clamp(2rem, 1rem + 4vw, 5rem); }
+		.obraz :global(.foto-osoby) { aspect-ratio: 4 / 5; height: auto; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--maska) 15%); mask-image: linear-gradient(to bottom, transparent, var(--maska) 15%); }
+	}
+	@media (width < 30rem) {
+		.merak, .slozeni { margin: var(--m-3); padding: var(--m-3) var(--m-4); }
+		.slozeni { display: none; }
+	}
+}
+</style>

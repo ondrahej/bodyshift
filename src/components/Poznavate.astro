@@ -1,0 +1,59 @@
+---
+import { u } from "../data/odkazy";
+const body = [
+	"Zkoušeli jste už několik diet a kila se vždy vrátila.",
+	"Cítíte se unavení, bez energie, špatně spíte.",
+	"Lékař vás upozornil na tlak, cholesterol nebo cukr.",
+	"Nevíte, co a kdy jíst, aby to dávalo smysl.",
+	"Chcete zhubnout tak, abyste to vydrželi celý život.",
+];
+---
+<section class="sekce poznavate" aria-labelledby="poznavate-nadpis">
+	<div class="k-obal mrizka">
+		<div class="hlava k-sloupec">
+			<p class="stitek">Poznáváte se?</p>
+			<h2 id="poznavate-nadpis">Váha není jen o vzhledu.</h2>
+			<p class="uvodni-text">Nejste v tom sami a není to o slabé vůli. Každé tělo funguje jinak, a proto potřebuje vlastní plán.</p>
+		</div>
+		<div class="seznam">
+			<p class="navod" id="poznavate-navod">Klepněte na to, co o sobě platí.</p>
+			<ul role="list" aria-describedby="poznavate-navod">
+				{body.map((b) => (<li><button type="button" aria-pressed="false" data-bod><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></i><span>{b}</span></button></li>))}
+			</ul>
+			<p class="vysledek" aria-live="polite" data-vysledek hidden><b data-pocet>0</b> z {body.length}. Přesně na tohle je úvodní konzultace. <a href={u("/#kontakt")}>Domluvit si ji</a></p>
+		</div>
+	</div>
+</section>
+
+<script>
+	const tlacitka = [...document.querySelectorAll<HTMLButtonElement>("[data-bod]")];
+	const vysledek = document.querySelector<HTMLElement>("[data-vysledek]");
+	const pocet = document.querySelector<HTMLElement>("[data-pocet]");
+	tlacitka.forEach((t) => t.addEventListener("click", () => {
+		t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true"));
+		const n = tlacitka.filter((x) => x.getAttribute("aria-pressed") === "true").length;
+		if (vysledek && pocet) { pocet.textContent = String(n); vysledek.hidden = n === 0; }
+	}));
+</script>
+
+<style>
+@layer dily {
+	.mrizka { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--m-7); align-items: start; }
+	.seznam { display: grid; gap: var(--m-4); }
+	.navod { font-size: var(--t-maly); color: var(--tx-2); }
+	ul { display: grid; gap: var(--m-2); }
+	button { display: flex; align-items: flex-start; gap: var(--m-4); width: 100%; padding: var(--m-4) var(--m-5); border: 1px solid var(--cara); border-radius: var(--r); background: var(--bila); color: var(--tx); font: inherit; font-size: var(--t-velky); line-height: 1.4; text-align: start; cursor: pointer; transition: background-color .25s, border-color .25s, transform .25s var(--krivka); }
+	button:hover { border-color: var(--zelena-500); }
+	button:active { transform: scale(.99); }
+	/* Zaškrtávátko sedí na prvním řádku textu */
+	button i { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; margin-top: calc((1lh - 1.5rem) / 2); border-radius: 50%; border: 2px solid var(--zelena-500); transition: background-color .25s, border-color .25s; }
+	button i svg { width: 1rem; height: 1rem; fill: none; stroke: var(--bila); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .25s var(--krivka); }
+	button[aria-pressed="true"] { background: var(--salvej); border-color: var(--salvej); }
+	button[aria-pressed="true"] i { background: var(--zelena-900); border-color: var(--zelena-900); }
+	button[aria-pressed="true"] i svg { opacity: 1; transform: none; }
+	.vysledek { font-size: var(--t-velky); color: var(--zelena-950); }
+	.vysledek b { font-family: var(--pismo-nadpis); font-size: var(--t-h2); letter-spacing: -.04em; }
+	.vysledek a { font-weight: 650; color: var(--zelena-700); }
+	@media (width < 56rem) { .mrizka { grid-template-columns: minmax(0, 1fr); gap: var(--m-6); } }
+}
+</style>

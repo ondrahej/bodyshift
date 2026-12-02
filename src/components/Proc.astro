@@ -1,0 +1,39 @@
+---
+const duvody = [
+	{ nazev: "Data místo dohadů", text: "Plán stavíme na rozboru krve a měření těla." },
+	{ nazev: "Člověk, ne aplikace", text: "Váš specialista vás zná a je tu, když ho potřebujete." },
+	{ nazev: "Bez hladovění", text: "Normální jídlo z běžného obchodu, žádné doplňky." },
+	{ nazev: "Tělo i pleť na jednom místě", text: "Zdravá váha a omlazení se navzájem podporují." },
+	{ nazev: "Výsledky, které vydrží", text: "Naučíme vás, jak si je udržet." },
+];
+---
+<section class="sekce" aria-labelledby="proc-nadpis">
+	<div class="k-obal mrizka">
+		<h2 id="proc-nadpis">Proč <span class="posun">BodyShift</span></h2>
+		<ul role="list" class="duvody">
+			{duvody.map((d) => (<li><h3>{d.nazev}</h3><p>{d.text}</p></li>))}
+		</ul>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.mrizka { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: var(--m-7); align-items: start; }
+	h2 { position: sticky; top: calc(var(--header-h) + var(--m-6)); }
+	.posun { display: inline-block; color: var(--zelena-700); transform: translateY(-.1em); }
+	/* Jedna mřížka pro všechny řádky: texty začínají na stejném místě */
+	.duvody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--m-6); }
+	.duvody li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; border-top: 1px solid var(--cara); padding-block: var(--m-5); }
+	.duvody li:last-child { border-bottom: 1px solid var(--cara); }
+	.duvody h3 { font-size: var(--t-h3); }
+	.duvody p { color: var(--tx-2); font-size: var(--t-velky); }
+	@media (width < 56rem) {
+		.mrizka { grid-template-columns: minmax(0, 1fr); gap: var(--m-5); }
+		h2 { position: static; }
+	}
+	@media (width < 36rem) {
+		.duvody { grid-template-columns: minmax(0, 1fr); }
+		.duvody li { row-gap: var(--m-1); }
+	}
+}
+</style>

@@ -1,0 +1,63 @@
+@import "./zaklad.css";
+@import "./tokeny.css";
+
+@layer zaklad {
+	:where(html) { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + var(--m-4)); }
+	:where(body) { background: var(--krem); color: var(--tx); font-family: var(--pismo); font-size: var(--t-zaklad); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+	:where(h1, h2, h3) { font-family: var(--pismo-nadpis); color: var(--zelena-950); line-height: 1.02; letter-spacing: -.03em; font-weight: 700; }
+	:where(h1) { font-size: var(--t-h1); }
+	:where(h2) { font-size: var(--t-h2); }
+	:where(h3) { font-size: var(--t-h3); line-height: 1.2; letter-spacing: -.015em; }
+	:where(a) { color: inherit; text-underline-offset: .2em; }
+	:where(:focus-visible) { outline: 2px solid var(--zelena-700); outline-offset: 3px; border-radius: var(--r-maly); }
+	:where(ul[role=list], ol[role=list]) { list-style: none; padding: 0; }
+}
+
+@layer dily {
+	/* Sekce: odstup vlastní sekce uvnitř, ne okrajem ven. */
+	.sekce { padding-block: var(--m-sekce); }
+	.sekce[data-tlak="mensi"] { padding-block: var(--m-8); }
+	.sekce[data-pozadi="tma"] { background: var(--zelena-900); color: var(--tx-svetly); }
+	.sekce[data-pozadi="tma"] :is(h2, h3) { color: var(--tx-svetly); }
+	.sekce[data-pozadi="salvej"] { background: var(--salvej-svetla); }
+	.sekce[data-pozadi="merunka"] { background: var(--merunka-svetla); }
+	.sekce[data-pozadi="bila"] { background: var(--bila); }
+
+	/* Malý nadpisek nad nadpisem sekce */
+	.stitek { font-size: var(--t-stitek); font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--zelena-700); }
+	.stitek[data-ton="plet"] { color: var(--merunka-tmava); }
+	[data-pozadi="tma"] .stitek { color: var(--merunka); }
+
+	.uvodni-text { font-size: var(--t-velky); color: var(--tx-2); max-width: 38rem; }
+	[data-pozadi="tma"] .uvodni-text { color: var(--tx-svetly-2); }
+
+	/* Hlava sekce: štítek, nadpis, text */
+	.hlava { --mezera: var(--m-4); max-width: 46rem; }
+	.hlava h2 { max-width: 18ch; }
+
+	/* Tlačítka: jeden tvar (pilulka), varianty přes data-styl */
+	.tlacitko { display: inline-flex; align-items: center; justify-content: center; gap: var(--m-2); min-height: 3.25rem; padding: var(--m-3) var(--m-5); border-radius: var(--r-pilulka); border: 1px solid transparent; background: var(--zelena-900); color: var(--tx-svetly); font-weight: 650; font-size: var(--t-zaklad); line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition: transform .25s var(--krivka), background-color .25s; }
+	.tlacitko:hover { background: var(--zelena-700); }
+	.tlacitko:active { transform: scale(.98); }
+	.tlacitko[data-styl="svetle"] { background: var(--bila); color: var(--zelena-950); border-color: var(--cara); }
+	.tlacitko[data-styl="svetle"]:hover { background: var(--salvej-svetla); }
+	.tlacitko[data-styl="plet"] { background: var(--merunka); color: var(--zelena-950); }
+	.tlacitko[data-styl="plet"]:hover { background: var(--merunka-svetla); }
+	.tlacitko[data-styl="obrys-svetly"] { background: transparent; color: var(--tx-svetly); border-color: var(--cara-tma); }
+	.tlacitko[data-styl="obrys-svetly"]:hover { background: var(--zelena-700); }
+	.tlacitko .sipka { width: 1.1em; height: 1.1em; flex: none; transition: transform .25s var(--krivka); }
+	.tlacitko:hover .sipka { transform: translateX(3px); }
+
+	/* Sklo: kartička s hodnotou přes fotku (hlavní motiv „čísla místo slibů“) */
+	.sklo { background: var(--sklo); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); border: 1px solid var(--bila); border-radius: var(--r); box-shadow: var(--stin); }
+
+	/* Údaj: malé číslo s popiskem (45 minut, 8 technologií). Vrací se po celém webu. */
+	.udaj { display: grid; gap: var(--m-1); }
+	.udaj b { font-family: var(--pismo-nadpis); font-size: var(--t-cislo); line-height: .95; letter-spacing: -.04em; font-weight: 700; color: var(--zelena-950); font-variant-numeric: tabular-nums; }
+	.udaj span { font-size: var(--t-maly); color: var(--tx-2); }
+	[data-pozadi="tma"] .udaj b { color: var(--tx-svetly); }
+	[data-pozadi="tma"] .udaj span { color: var(--tx-svetly-2); }
+
+	.oblak { border-radius: var(--r-velky); }
+	.foto { width: 100%; height: 100%; object-fit: cover; }
+}

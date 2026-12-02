@@ -1,0 +1,43 @@
+---
+// Úvod podstránky: stejná zaoblená plocha jako na úvodní stránce, vlevo text, vpravo fotka a do ní karta ze slotu „karta“.
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+interface Props { stitek: string; nadpis: string; text: string; foto: ImageMetadata; alt: string; ton?: "hubnuti" | "plet" }
+const { stitek, nadpis, text, foto, alt, ton = "hubnuti" } = Astro.props;
+---
+<section class="pod-uvod" aria-labelledby="stranka-nadpis">
+	<div class="k-obal">
+		<div class="karta oblak" data-ton={ton}>
+			<div class="text k-sloupec">
+				<p class="stitek" data-ton={ton === "plet" ? "plet" : undefined}>{stitek}</p>
+				<h1 id="stranka-nadpis">{nadpis}</h1>
+				<p class="uvodni-text">{text}</p>
+				<slot />
+			</div>
+			<div class="obraz">
+				<Picture src={foto} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 92vw, 45vw" alt={alt} class="foto" loading="eager" fetchpriority="high" />
+				<div class="karta-slot"><slot name="karta" /></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+@layer dily {
+	.pod-uvod { padding-block: var(--m-4) 0; }
+	.karta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--salvej); overflow: clip; isolation: isolate; }
+	.karta[data-ton="plet"] { background: var(--merunka-svetla); }
+	.text { --mezera: var(--m-5); padding: clamp(1.5rem, .75rem + 4vw, 5rem); align-self: center; }
+	h1 { max-width: 13ch; }
+	.uvodni-text { color: var(--tx); }
+	.obraz { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 30rem; }
+	.obraz > * { grid-area: 1 / 1; }
+	.obraz :global(picture) { display: block; height: 100%; contain: size; }
+	.karta-slot { z-index: 1; align-self: end; justify-self: start; margin: var(--m-5); }
+	@media (width < 56rem) {
+		.karta { grid-template-columns: minmax(0, 1fr); }
+		.obraz { min-height: 24rem; }
+	}
+	@media (width < 30rem) { .karta-slot { margin: var(--m-3); } }
+}
+</style>

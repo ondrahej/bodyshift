@@ -1,0 +1,18 @@
+---
+// Pracovní logo: „Shift“ je posunuté o kus výš, posun je celá značka. Finální logo dodá klient nebo grafik.
+interface Props { svetle?: boolean }
+const { svetle = false } = Astro.props;
+---
+<span class="logo" data-svetle={svetle ? "" : undefined} aria-label="BodyShift">
+	<span aria-hidden="true">Body</span><span class="posun" aria-hidden="true">Shift</span>
+</span>
+
+<style>
+@layer dily {
+	.logo { display: inline-flex; align-items: flex-start; font-family: var(--pismo-nadpis); font-weight: 750; font-size: 1.55rem; letter-spacing: -.045em; color: var(--zelena-950); line-height: 1; padding-block-start: .3em; }
+	.posun { color: var(--zelena-700); transform: translateY(-.28em); display: inline-block; transition: transform .4s var(--krivka); }
+	.logo[data-svetle] { color: var(--tx-svetly); }
+	.logo[data-svetle] .posun { color: var(--merunka); }
+	:global(a:hover) > .logo .posun { transform: translateY(-.4em); }
+}
+</style>

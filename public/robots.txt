@@ -1,0 +1,3 @@
+# Náhled pro klienta, ne ostrý web
+User-agent: *
+Disallow: /

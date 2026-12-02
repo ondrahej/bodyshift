@@ -25,7 +25,7 @@ import { u } from "../data/odkazy";
 				<Picture src={portret} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 92vw, 40vw" alt="Usměvavá žena v bílém tričku" class="foto-osoby" loading="eager" fetchpriority="high" />
 				<div class="sklo merak">
 					<p class="merak-nazev">Váš metabolický věk</p>
-					<p class="merak-hodnota" aria-hidden="true"><b>??</b> let</p>
+					<p class="merak-hodnota" aria-hidden="true"><b data-losuj>??</b> let</p>
 					<p class="merak-popis">Kolik je doopravdy vašemu tělu? Změříme to při první konzultaci.</p>
 					<a class="merak-odkaz" href={u("/#kontakt")}>Chci to vědět <Sipka /></a>
 				</div>
@@ -49,6 +49,18 @@ import { u } from "../data/odkazy";
 	</div>
 </section>
 
+
+<script>
+	// Po načtení se číslo chvíli točí a zůstane otazník. Jen pohyb, bez vlivu na rozložení.
+	const el = document.querySelector<HTMLElement>("[data-losuj]");
+	if (el && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		let n = 0;
+		const t = setInterval(() => {
+			el.textContent = String(24 + Math.floor(Math.random() * 30));
+			if (++n > 22) { clearInterval(t); el.textContent = "??"; }
+		}, 70);
+	}
+</script>
 
 <style>
 @layer dily {

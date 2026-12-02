@@ -21,6 +21,9 @@
 	/* Sekce: odstup vlastní sekce uvnitř, ne okrajem ven. */
 	.sekce { padding-block: var(--m-sekce); }
 	.sekce[data-tlak="mensi"] { padding-block: var(--m-8); }
+	/* Odkaz na sekci dojede k jejímu obsahu, ne k prázdnému okraji nad ním */
+	.sekce[id] { scroll-margin-top: calc(-1 * var(--m-sekce)); }
+	.sekce[id][data-tlak="mensi"] { scroll-margin-top: calc(-1 * var(--m-8)); }
 	.sekce[data-pozadi="tma"] { background: var(--zelena-900); color: var(--tx-svetly); }
 	.sekce[data-pozadi="tma"] :is(h2, h3) { color: var(--tx-svetly); }
 	.sekce[data-pozadi="salvej"] { background: var(--salvej-svetla); }

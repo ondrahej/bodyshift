@@ -2,15 +2,17 @@
 // Rezervace: šalvějová karta jako v úvodu (stránka začíná i končí stejnou plochou), vlevo kontakt, vpravo formulář.
 import { firma, oteviraciDoba } from "../data/firma";
 import Formular from "./Formular.astro";
-interface Props { nadpis: string; text: string; tlacitko: string; plny?: boolean; zajem?: "hubnuti" | "plet" | "oboji" }
-const { nadpis, text, tlacitko, plny = false, zajem } = Astro.props;
+interface Props { nadpis: string; text: string; tlacitko: string; nadpisFormulare?: string; plny?: boolean; zajem?: "hubnuti" | "plet" | "oboji" }
+const { nadpis, text, tlacitko, nadpisFormulare = "Rezervace konzultace", plny = false, zajem } = Astro.props;
 ---
 <section class="sekce rezervace" id="kontakt" aria-labelledby="kontakt-nadpis">
 	<div class="k-obal">
 		<div class="karta oblak">
-			<div class="info k-sloupec">
+			<div class="hlava-kontakt k-sloupec">
 				<h2 id="kontakt-nadpis">{nadpis}</h2>
 				<p class="uvodni-text">{text}</p>
+			</div>
+			<div class="info k-sloupec">
 				<div class="spojeni">
 					<a href={firma.telefonOdkaz} class="telefon">{firma.telefon}</a>
 					<a href={`mailto:${firma.email}`}>{firma.email}</a>
@@ -27,7 +29,7 @@ const { nadpis, text, tlacitko, plny = false, zajem } = Astro.props;
 				)}
 			</div>
 			<div class="formular-obal">
-				<h3>Rezervace konzultace</h3>
+				<h3>{nadpisFormulare}</h3>
 				<Formular id={`rezervace-${zajem ?? "vse"}`} plny={plny} tlacitko={tlacitko} zajem={zajem} />
 			</div>
 		</div>
@@ -36,8 +38,10 @@ const { nadpis, text, tlacitko, plny = false, zajem } = Astro.props;
 
 <style>
 @layer dily {
-	.karta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--m-6); padding: clamp(1.25rem, .5rem + 3.5vw, 4.5rem); background: var(--salvej); }
-	.info { --mezera: var(--m-5); }
+	.karta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "hlava formular" "info formular"; grid-template-rows: auto 1fr; gap: var(--m-6); padding: clamp(1.25rem, .5rem + 3.5vw, 4.5rem); background: var(--salvej); }
+	.hlava-kontakt { grid-area: hlava; --mezera: var(--m-5); }
+	.info { grid-area: info; --mezera: var(--m-5); }
+	.formular-obal { grid-area: formular; }
 	.spojeni { display: grid; gap: var(--m-1); }
 	.spojeni a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 	.spojeni a:hover { text-decoration: underline; }
@@ -49,6 +53,7 @@ const { nadpis, text, tlacitko, plny = false, zajem } = Astro.props;
 	.hodiny dt { color: var(--tx-2); }
 	.hodiny dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 	.formular-obal { display: grid; gap: var(--m-5); align-content: start; align-self: start; padding: clamp(1.25rem, .75rem + 2vw, 2.5rem); background: var(--bila); border-radius: var(--r); box-shadow: var(--stin); }
-	@media (width < 56rem) { .karta { grid-template-columns: minmax(0, 1fr); } }
+	/* Na mobilu formulář hned pod nadpisem, adresa a hodiny až za ním */
+	@media (width < 56rem) { .karta { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hlava" "formular" "info"; grid-template-rows: auto; } }
 }
 </style>

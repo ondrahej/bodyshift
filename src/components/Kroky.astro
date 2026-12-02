@@ -1,10 +1,10 @@
 ---
 // Číslované kroky. „radky“ = jedna mřížka přes všechny řádky (čísla, nadpisy a texty lícují), „mrizka“ = dlaždice vedle sebe.
 export type Krok = { nazev: string; text: string };
-interface Props { polozky: Krok[]; rozvrzeni?: "radky" | "mrizka" }
-const { polozky, rozvrzeni = "mrizka" } = Astro.props;
+interface Props { polozky: Krok[]; rozvrzeni?: "radky" | "mrizka"; sloupec?: string }
+const { polozky, rozvrzeni = "mrizka", sloupec } = Astro.props;
 ---
-<ol role="list" class="kroky" data-rozvrzeni={rozvrzeni}>
+<ol role="list" class="kroky" data-rozvrzeni={rozvrzeni} style={sloupec ? `--sloupec:${sloupec}` : undefined}>
 	{polozky.map((k, i) => (
 		<li>
 			<span class="cislo" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
@@ -30,6 +30,11 @@ const { polozky, rozvrzeni = "mrizka" } = Astro.props;
 	@media (width < 48rem) {
 		.kroky[data-rozvrzeni="radky"] { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--m-4); row-gap: 0; }
 		.kroky[data-rozvrzeni="radky"] p { grid-column: 2; }
+	}
+	/* Na mobilu vypadají oba druhy stejně: číslo vedle nadpisu */
+	@media (width < 48rem) {
+		.kroky[data-rozvrzeni="mrizka"] li { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--m-4); row-gap: 0; }
+		.kroky[data-rozvrzeni="mrizka"] p { grid-column: 2; }
 	}
 }
 </style>

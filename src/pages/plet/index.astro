@@ -33,9 +33,9 @@ const ucinky = ["Méně vrásek", "Výraznější kontury", "Menší druhá brad
 	<section class="sekce" aria-labelledby="prubeh-nadpis">
 		<div class="k-obal k-sloupec" style="--mezera: var(--m-7); --kroky-cislo: var(--merunka-tmava)">
 			<div class="hlava k-sloupec">
-				<h2 id="prubeh-nadpis">Jak ošetření probíhá: krok za krokem k pevnější pleti</h2>
+				<h2 id="prubeh-nadpis">Co se během 90 minut děje</h2>
 			</div>
-			<Kroky polozky={technologie} />
+			<Kroky polozky={technologie} sloupec="16rem" />
 		</div>
 	</section>
 
@@ -49,7 +49,7 @@ const ucinky = ["Méně vrásek", "Výraznější kontury", "Menší druhá brad
 		</div>
 	</section>
 
-	<Rezervace nadpis="Dopřejte pleti 90 minut péče." text={`Vyplňte formulář a ozveme se ${firma.ozvemeSe} s termínem. Nebo nám rovnou zavolejte.`} tlacitko="Objednat ošetření" zajem="plet" />
+	<Rezervace nadpis="Dopřejte pleti 90 minut péče." text={`Vyplňte formulář a ozveme se ${firma.ozvemeSe} s termínem. Nebo nám rovnou zavolejte.`} tlacitko="Objednat ošetření" nadpisFormulare="Rezervace ošetření" zajem="plet" />
 </Zaklad>
 
 <style>

@@ -24,7 +24,7 @@ import { u } from "../data/odkazy";
 			<div class="obraz">
 				<Picture src={portret} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 92vw, 40vw" alt="Usměvavá žena v bílém tričku" class="foto-osoby" loading="eager" fetchpriority="high" />
 				<div class="sklo merak" aria-label="Metabolický věk změříme při první návštěvě">
-					<p class="merak-nazev">Metabolický věk</p>
+					<p class="merak-nazev">Váš metabolický věk</p>
 					<p class="merak-hodnota" aria-hidden="true"><b data-losuj>??</b> let</p>
 					<p class="merak-popis">Kolik je doopravdy vašemu tělu? Změříme to při první návštěvě.</p>
 				</div>
@@ -107,6 +107,9 @@ import { u } from "../data/odkazy";
 	@media (width < 56rem) {
 		.karta { grid-template-columns: minmax(0, 1fr); }
 		.text { padding-inline-end: clamp(2rem, 1rem + 4vw, 5rem); }
+		/* Na mobilu karta pod obličejem, jen lehce přes spodek fotky */
+		.obraz :global(picture) { grid-row: 1; }
+		.merak { grid-row: 2; margin-block-start: calc(-1 * var(--m-8)); }
 		.obraz :global(.foto-osoby) { aspect-ratio: 4 / 5; height: auto; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--maska) 15%); mask-image: linear-gradient(to bottom, transparent, var(--maska) 15%); }
 	}
 	@media (width < 30rem) {

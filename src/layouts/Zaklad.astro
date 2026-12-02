@@ -23,6 +23,26 @@ const { titulek, popis } = Astro.props;
 	<Hlavicka />
 	<main id="obsah"><slot /></main>
 	<Paticka />
+	<script>
+		// Jemné vyjetí bloků při posunu. Bez JS nebo s omezeným pohybem je vše vidět hned.
+		if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+			const bloky = document.querySelectorAll<HTMLElement>("main .sekce .k-obal > *, main .fakta > *");
+			const io = new IntersectionObserver((zaznamy) => {
+				for (const z of zaznamy) {
+					if (!z.isIntersecting) continue;
+					z.target.classList.add("ukazano");
+					io.unobserve(z.target);
+				}
+			}, { rootMargin: "0px 0px -8% 0px" });
+			bloky.forEach((b) => {
+				// Sourozenci ve stejném řádku vyjedou kousek po sobě.
+				const poradi = [...(b.parentElement?.children ?? [])].indexOf(b);
+				b.style.setProperty("--zpozdeni", `${Math.min(poradi, 4) * 70}ms`);
+				b.classList.add("odhal");
+				io.observe(b);
+			});
+		}
+	</script>
 	<style>
 	@layer dily {
 		.preskocit { position: absolute; left: var(--m-4); top: -10rem; z-index: var(--z-menu); background: var(--zelena-900); color: var(--tx-svetly); padding: var(--m-3) var(--m-4); border-radius: var(--r-maly); }

@@ -23,6 +23,12 @@ const { polozky } = Astro.props;
 	summary i svg { width: .9rem; height: .9rem; fill: none; stroke: var(--zelena-950); stroke-width: 2; stroke-linecap: round; }
 	details[open] summary i { transform: rotate(45deg); background: var(--merunka); }
 	summary:hover i { background: var(--merunka-svetla); }
+	/* Plynulé rozbalení tam, kde to prohlížeč umí; jinde se otevře hned */
+	details { interpolate-size: allow-keywords; }
+	details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .4s var(--krivka), opacity .3s, content-visibility .4s allow-discrete; }
+	details[open]::details-content { block-size: auto; opacity: 1; }
+	summary span { transition: color .25s; }
+	summary:hover span { color: var(--zelena-700); }
 	details p { padding-block-end: var(--m-5); max-width: 60ch; color: var(--tx-2); font-size: var(--t-velky); }
 }
 </style>

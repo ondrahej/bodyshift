@@ -14,6 +14,10 @@
 }
 
 @layer dily {
+	/* Vyjetí při posunu (třídy přidává skript v Zaklad.astro, jen když je pohyb povolený) */
+	.odhal { transition: opacity .7s var(--krivka) var(--zpozdeni, 0ms), transform .8s var(--krivka) var(--zpozdeni, 0ms); }
+	.odhal:not(.ukazano) { opacity: 0; transform: translateY(1.5rem); }
+
 	/* Sekce: odstup vlastní sekce uvnitř, ne okrajem ven. */
 	.sekce { padding-block: var(--m-sekce); }
 	.sekce[data-tlak="mensi"] { padding-block: var(--m-8); }

@@ -9,24 +9,33 @@ import { u } from "../data/odkazy";
 	<div class="k-obal">
 		<div class="karta oblak">
 			<div class="text k-sloupec">
-				<p class="misto"><span class="tecka" aria-hidden="true"></span>{firma.pobocka} · {firma.ulice}</p>
+				<a class="misto" href={firma.mapa} target="_blank" rel="noopener">{firma.pobocka}<span>{firma.ulice}</span></a>
 				<h1 id="uvod-nadpis">Změňte tělo <span class="posun">jednou</span> provždy.</h1>
 				<p class="uvodni-text">Hubnutí podle vašeho metabolismu a omlazení pleti s efektem, který vydrží. Bez hladovění, bez zázračných pilulek, s odborníkem po boku.</p>
 				<div class="k-rada tlacitka">
 					<a class="tlacitko" href={u("/#kontakt")}>Rezervovat konzultaci zdarma <Sipka /></a>
 				</div>
 				<div class="k-rada cesty">
-					<a href={u("/hubnuti/")} class="cesta">Chci zhubnout</a>
-					<a href={u("/plet/")} class="cesta" data-ton="plet">Chci omladit pleť</a>
+					<a href={u("/hubnuti/")} class="cesta">Chci zhubnout <Sipka /></a>
+					<a href={u("/plet/")} class="cesta" data-ton="plet">Chci omladit pleť <Sipka /></a>
 				</div>
 			</div>
 
 			<div class="obraz">
 				<Picture src={portret} formats={["avif", "webp"]} widths={[480, 760, 1100]} sizes="(width < 56rem) 92vw, 40vw" alt="Usměvavá žena v bílém tričku" class="foto-osoby" loading="eager" fetchpriority="high" />
-				<div class="sklo merak" aria-label="Metabolický věk změříme při první návštěvě">
+				<div class="sklo merak" data-merak>
 					<p class="merak-nazev">Váš metabolický věk</p>
-					<p class="merak-hodnota" aria-hidden="true"><b data-losuj>??</b> let</p>
-					<p class="merak-popis">Kolik je doopravdy vašemu tělu? Změříme to při první návštěvě.</p>
+					<p class="merak-hodnota"><b data-losuj>??</b> let</p>
+					<p class="merak-popis" data-popis aria-live="polite">Kolik je doopravdy vašemu tělu? Změříme to při první návštěvě.</p>
+					<div class="merak-ovladani" data-ovladani hidden>
+						<div class="krokovac" role="group" aria-label="Kolik je vám let">
+							<span>Je mi</span>
+							<button type="button" data-krok="-1" aria-label="O rok méně">−</button>
+							<output data-vek>35</output>
+							<button type="button" data-krok="1" aria-label="O rok více">+</button>
+						</div>
+						<button type="button" class="zmerit" data-zmerit>Změřit</button>
+					</div>
 				</div>
 				<div class="sklo slozeni">
 					<p class="merak-nazev">Složení těla</p>
@@ -49,15 +58,44 @@ import { u } from "../data/odkazy";
 </section>
 
 <script>
-	// „Měření“: číslo chvíli běhá a zůstane otazník. Jen pohyb, bez vlivu na rozložení.
-	const el = document.querySelector<HTMLElement>("[data-losuj]");
-	const klid = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	if (el && !klid) {
-		let n = 0;
-		const t = setInterval(() => {
-			el.textContent = String(24 + Math.floor(Math.random() * 30));
-			if (++n > 22) { clearInterval(t); el.textContent = "??"; }
-		}, 70);
+	// Hříčka, ne výsledek: číslo se točí, zpomalí a zůstane otazník. Skutečné číslo dá až měření.
+	const karta = document.querySelector<HTMLElement>("[data-merak]");
+	if (karta) {
+		const cislo = karta.querySelector<HTMLElement>("[data-losuj]")!;
+		const popis = karta.querySelector<HTMLElement>("[data-popis]")!;
+		const vekEl = karta.querySelector<HTMLOutputElement>("[data-vek]")!;
+		const zmerit = karta.querySelector<HTMLButtonElement>("[data-zmerit]")!;
+		const kontakt = (document.querySelector<HTMLAnchorElement>(".tlacitka .tlacitko")?.getAttribute("href")) ?? "#kontakt";
+		const klid = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		let vek = 35;
+		karta.querySelector<HTMLElement>("[data-ovladani]")!.hidden = false;
+		popis.textContent = "Kolik vám je? Zkuste, jestli tělo stačí odhadnout.";
+		karta.querySelectorAll<HTMLButtonElement>("[data-krok]").forEach((b) => b.addEventListener("click", () => {
+			vek = Math.min(90, Math.max(15, vek + Number(b.dataset.krok)));
+			vekEl.value = String(vek);
+		}));
+		zmerit.addEventListener("click", () => {
+			zmerit.disabled = true;
+			karta.dataset.stav = "meri";
+			popis.textContent = "Měřím…";
+			const konec = () => {
+				cislo.textContent = "??";
+				karta.dataset.stav = "hotovo";
+				popis.innerHTML = `Vám je ${vek}. Vašemu tělu může být víc i míň, odhadem to nepoznáme. <a href="${kontakt}">Změříme vám ho na konzultaci</a>.`;
+				zmerit.disabled = false;
+				zmerit.textContent = "Znovu";
+			};
+			if (klid) return konec();
+			// Kroky se prodlužují, takže točení plynule dobíhá jako ručička.
+			let krok = 0;
+			const toc = () => {
+				cislo.textContent = String(vek - 9 + Math.floor(Math.random() * 19));
+				krok++;
+				if (krok < 18) setTimeout(toc, 35 + krok * krok * .7);
+				else setTimeout(konec, 380);
+			};
+			toc();
+		});
 	}
 </script>
 
@@ -66,17 +104,20 @@ import { u } from "../data/odkazy";
 	.uvod { padding-block: var(--m-4) 0; }
 	.karta { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); background: var(--salvej); overflow: clip; isolation: isolate; }
 	.text { --mezera: var(--m-5); padding: clamp(2rem, 1rem + 4vw, 5rem); padding-inline-end: var(--m-4); align-self: center; }
-	.misto { display: inline-flex; align-items: center; gap: var(--m-2); font-weight: 600; font-size: var(--t-maly); color: var(--zelena-700); }
-	.tecka { width: .5rem; height: .5rem; border-radius: 50%; background: var(--zelena-700); flex: none; box-shadow: 0 0 0 .25rem var(--sklo); }
+	/* Adresa jako obyčejný odkaz na mapu: pobočka tučně, ulice za tenkou čárou */
+	.misto { align-self: flex-start; display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--m-3); font-weight: 650; font-size: var(--t-maly); color: var(--zelena-900); text-decoration: none; }
+	.misto span { font-weight: 500; color: var(--tx-2); padding-inline-start: var(--m-3); border-inline-start: 1px solid var(--cara); text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color .25s; }
+	.misto:hover span { text-decoration-color: currentColor; }
 	h1 { font-size: var(--t-mega); line-height: .95; letter-spacing: -.045em; max-width: 9ch; }
 	/* „jednou“ je posunuté jako v logu: posun je značka */
 	.posun { display: inline-block; color: var(--zelena-700); transform: translateY(-.12em); }
 	.uvodni-text { color: var(--tx); max-width: 32rem; }
 	.cesty { --mezera: var(--m-2); }
-	.cesta { display: inline-flex; align-items: center; min-height: 2.75rem; padding: var(--m-2) var(--m-4); border-radius: var(--r-pilulka); background: var(--sklo); font-weight: 600; text-decoration: none; color: var(--zelena-950); border: 1px solid var(--bila); }
-	.cesta::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--zelena-500); margin-inline-end: var(--m-2); flex: none; }
-	.cesta[data-ton="plet"]::before { background: var(--merunka-tmava); }
+	.cesta { display: inline-flex; align-items: center; gap: var(--m-2); min-height: 2.75rem; padding: var(--m-2) var(--m-4); border-radius: var(--r-pilulka); background: var(--sklo); font-weight: 600; text-decoration: none; color: var(--zelena-950); border: 1px solid var(--bila); transition: background-color .25s; }
+	.cesta :global(.sipka) { width: 1em; height: 1em; flex: none; color: var(--zelena-700); transition: transform .3s var(--krivka); }
+	.cesta[data-ton="plet"] :global(.sipka) { color: var(--merunka-tmava); }
 	.cesta:hover { background: var(--bila); }
+	.cesta:hover :global(.sipka) { transform: translateX(3px); }
 
 	/* Fotka a kartičky v jedné buňce mřížky, ne absolutně: kartička roste s textem. */
 	.obraz { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 100%; }
@@ -86,12 +127,26 @@ import { u } from "../data/odkazy";
 	.obraz :global(picture) { height: 100%; }
 	.obraz :global(.foto-osoby) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; mix-blend-mode: multiply; filter: brightness(1.12) contrast(1.04); -webkit-mask-image: linear-gradient(to right, transparent, var(--maska) 18%); mask-image: linear-gradient(to right, transparent, var(--maska) 18%); }
 	.merak, .slozeni { position: relative; z-index: 1; margin: var(--m-5); padding: var(--m-4) var(--m-5); }
-	.merak { grid-row: 2; justify-self: start; max-width: 17rem; animation: vyjed .9s .3s var(--krivka) both; }
+	.merak { grid-row: 2; justify-self: start; max-width: 18rem; animation: vyjed .9s .3s var(--krivka) both; }
 	.slozeni { grid-row: 1; align-self: start; justify-self: end; width: min(15rem, 100% - 2 * var(--m-5)); animation: vyjed .9s .5s var(--krivka) both; }
 	.merak-nazev { font-size: var(--t-stitek); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--zelena-700); }
 	.merak-hodnota { font-family: var(--pismo-nadpis); font-size: 1.25rem; font-weight: 600; color: var(--zelena-950); }
 	.merak-hodnota b { font-size: var(--t-cislo); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; }
 	.merak-popis { font-size: var(--t-maly); color: var(--tx-2); line-height: 1.45; }
+	.merak-hodnota b { transition: color .3s; }
+	.merak[data-stav="meri"] .merak-hodnota b { color: var(--zelena-700); }
+	.merak-popis :global(a) { font-weight: 650; color: var(--zelena-900); }
+	.merak-ovladani { display: grid; gap: var(--m-3); margin-block-start: var(--m-4); padding-block-start: var(--m-4); border-top: 1px solid var(--cara); }
+	.krokovac { display: flex; align-items: center; gap: var(--m-2); font-size: var(--t-maly); font-weight: 600; color: var(--tx-2); }
+	.krokovac span { margin-inline-end: auto; }
+	.krokovac button, .zmerit { min-height: 2.75rem; border-radius: var(--r-pilulka); font: inherit; font-weight: 650; cursor: pointer; transition: background-color .25s, transform .2s var(--krivka); }
+	.krokovac button { width: 2.75rem; border: 1px solid var(--cara); background: var(--bila); color: var(--zelena-950); font-size: 1.15rem; line-height: 1; }
+	.krokovac button:hover { background: var(--salvej-svetla); }
+	.krokovac button:active, .zmerit:active { transform: scale(.94); }
+	.krokovac output { min-width: 2.5ch; text-align: center; font-family: var(--pismo-nadpis); font-size: 1.35rem; font-weight: 650; color: var(--zelena-950); font-variant-numeric: tabular-nums; }
+	.zmerit { border: 0; background: var(--zelena-900); color: var(--tx-svetly); font-size: var(--t-maly); }
+	.zmerit:hover { background: var(--zelena-700); }
+	.zmerit:disabled { opacity: .6; cursor: progress; }
 	.slozeni ul { display: grid; gap: var(--m-2); margin-block-start: var(--m-3); }
 	.slozeni li { display: grid; gap: var(--m-1); font-size: var(--t-stitek); font-weight: 600; color: var(--tx-2); }
 	.slozeni i { display: block; height: .4rem; border-radius: var(--r-pilulka); background: var(--salvej); overflow: clip; }

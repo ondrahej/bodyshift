@@ -46,7 +46,7 @@ const cesta = Astro.url.pathname;
 	.domu { text-decoration: none; flex: none; }
 	.menu { display: flex; align-items: center; gap: var(--m-6); }
 	.menu ul { display: flex; gap: var(--m-5); }
-	.menu a { text-decoration: none; font-weight: 550; color: var(--tx); padding-block: var(--m-2); }
+	.menu a { text-decoration: none; font-weight: 550; color: var(--tx); padding-block: var(--m-2); transition: color .2s; }
 	.menu ul a:hover, .menu a[aria-current] { color: var(--zelena-700); text-decoration: underline; text-decoration-thickness: 2px; }
 	.telefon { white-space: nowrap; font-weight: 650; }
 	.akce { display: flex; align-items: center; gap: var(--m-3); }
@@ -59,8 +59,8 @@ const cesta = Astro.url.pathname;
 		.prepinac span { display: block; width: 1.1rem; height: 2px; background: var(--zelena-950); transition: transform .3s var(--krivka); }
 		[data-otevreno] .prepinac span:first-child { transform: translateY(.22rem) rotate(45deg); }
 		[data-otevreno] .prepinac span:last-child { transform: translateY(-.22rem) rotate(-45deg); }
-		.menu { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: var(--m-4); padding: var(--m-5) var(--okraj) var(--m-6); background: var(--krem); border-bottom: 1px solid var(--cara); box-shadow: var(--stin); }
-		[data-otevreno] .menu { display: flex; }
+		.menu { visibility: hidden; opacity: 0; transform: translateY(-.75rem); transition: opacity .25s, transform .35s var(--krivka), visibility 0s .35s; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: var(--m-4); padding: var(--m-5) var(--okraj) var(--m-6); background: var(--krem); border-bottom: 1px solid var(--cara); box-shadow: var(--stin); }
+		[data-otevreno] .menu { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 		.menu ul { flex-direction: column; gap: 0; }
 		.menu ul a { display: block; padding-block: var(--m-3); font-family: var(--pismo-nadpis); font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; border-bottom: 1px solid var(--cara); }
 		.telefon { padding-block: var(--m-3); }
